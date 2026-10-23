@@ -14,3 +14,9 @@ Retain a migration-only worker at the legacy root worker URL; the application wo
 **Why:** Dormant installations can retain an old root-scoped worker that intercepts the entry page before new page logic runs. Revalidation headers on current HTML do not bypass that worker, and a broken legacy worker endpoint prevents its replacement. The user confirmed that restoring the migration endpoint through the refreshed server pull script resolved the stale entry behavior after closing and reopening the browser; no hard refresh was needed.
 
 **How to apply:** Keep migration responses reachable as JavaScript, preserve user storage, and include root migration assets in the external server pull process without overwriting its server-specific Apache configuration.
+
+The server's dist pull must explicitly update the remote-tracking reference if the checkout uses `origin/dist`; do not assume `git fetch origin dist` updates that reference.
+
+**Why:** Server output confirmed that repeated successful fetches updated `FETCH_HEAD` while `origin/dist` stayed stale, so checkout repeatedly restored old content despite a successful GitHub workflow. The distribution branch is also force-replaced rather than fast-forwarded.
+
+**How to apply:** Fetch with `git fetch origin +refs/heads/dist:refs/remotes/origin/dist` before checking out `origin/dist`, or deliberately check out the freshly fetched `FETCH_HEAD`. Verify the installed build marker, not merely the script's success message.
