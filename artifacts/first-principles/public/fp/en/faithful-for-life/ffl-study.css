@@ -167,26 +167,50 @@ header.ffl-study-header div.col-12 h1 {
   border-color: #e5d5a7;
 }
 
-/* Visually distinguish passages not yet present in the offline library */
-.scriptureLink[data-scripture-offline="false"] {
-  color: #335c4e;
+/* External Bible Gateway Scripture links (Option D) */
+a.scriptureLink--external {
+  color: #1a5f4a;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.18em;
+}
+
+a.scriptureLink--external::after {
+  content: "";
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-left: 0.22em;
+  vertical-align: -0.04em;
+  background-color: currentColor;
+  opacity: 0.75;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z'/%3E%3Cpath d='M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0v-5z'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z'/%3E%3Cpath d='M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0v-5z'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+a.scriptureLink--external:hover,
+a.scriptureLink--external:focus-visible {
+  color: #114334;
+  outline: 2px solid #1a5f4a;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Visually distinguish unavailable/unsupported edition references */
+.scriptureLink--unavailable,
+.scriptureLink[data-scripture-offline="false"]:not(a) {
+  color: #4b5563;
   text-decoration: underline dotted;
   text-underline-offset: 0.18em;
   cursor: pointer;
 }
 
-.scriptureLink[data-scripture-offline="false"]:hover,
-.scriptureLink[data-scripture-offline="false"]:focus-visible {
-  color: #1a5f4a;
+.scriptureLink--unavailable:hover,
+.scriptureLink--unavailable:focus-visible {
+  color: #1f2937;
+  outline: 2px solid #4b5563;
   outline-offset: 2px;
-}
-
-.ffl-scripture-note {
-  margin-top: 1.75rem;
-  padding-top: 1rem;
-  border-top: 1px solid #e5e7eb;
-  font-size: 0.76rem;
-  color: #4b5563;
+  border-radius: 2px;
 }
 
 @media (min-width: 640px) {

@@ -21,6 +21,141 @@ function getGlobalPhrase(key) {
   return phrasesGlobal[key];
 }
 
+const failedLocalScriptureSlugs = new Set();
+
+function showScriptureMessageModal(titleText, messageHtmlOrText, isHtml = false) {
+  const scriptureModal = document.querySelector("#scriptureModal");
+  const title = scriptureModal?.querySelector(".modal-title");
+  const body = scriptureModal?.querySelector(".modal-body");
+  if (title) title.textContent = titleText || "Scripture reference";
+  if (body) {
+    if (isHtml) body.innerHTML = messageHtmlOrText;
+    else body.textContent = messageHtmlOrText;
+  }
+  if (scriptureModal && window.bootstrap) {
+    new bootstrap.Modal(scriptureModal).show();
+  }
+}
+
+function showUnavailableScripture(reference, customMessage) {
+  showScriptureMessageModal(
+    reference || "Scripture reference",
+    customMessage || "This passage is not available in the offline scripture library.",
+  );
+}
+
+function linkifyCanonicalScriptures(lang) {
+  const cfg = window.FPScriptureConfig;
+  if (!cfg) return;
+
+  document.querySelectorAll("[data-scripture-ref]").forEach((item) => {
+    const rawRef = item.getAttribute("data-scripture-ref");
+    const explicitVersion = item.getAttribute("data-scripture-version") || null;
+    const offlineAttr = item.getAttribute("data-scripture-offline");
+    const parsed = cfg.parseCanonicalRef(rawRef);
+    const edition = cfg.resolveEdition(lang, explicitVersion);
+
+    if (!parsed.valid) return;
+
+    const modalTitle = `${parsed.displayRef} (${edition.label})`;
+
+    /* Unsupported edition (e.g. NIV-1984): never silently substitute another edition */
+    if (!edition.known || !edition.bgSupported) {
+      item.classList.add("scriptureLink", "scriptureLink--unavailable");
+      item.setAttribute("role", "button");
+      item.setAttribute("tabindex", "0");
+      item.setAttribute("aria-label", `${parsed.displayRef} (${edition.label}) — edition not available`);
+      const openEditionUnavailable = () =>
+        showUnavailableScripture(
+          modalTitle,
+          edition.unavailableMessage ||
+            `The ${edition.label} edition requested by this study is not currently available through our Scripture provider.`,
+        );
+      item.addEventListener("click", openEditionUnavailable);
+      item.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openEditionUnavailable();
+        }
+      });
+      return;
+    }
+
+    const bg = cfg.buildBibleGatewayUrl(parsed, lang, explicitVersion);
+    const canTryLocal =
+      offlineAttr === "true" &&
+      Boolean(parsed.localSlug) &&
+      Boolean(edition.localEditionVerified) &&
+      !failedLocalScriptureSlugs.has(parsed.localSlug);
+
+    /* Known unavailable local resource -> native external hyperlink (Option D) */
+    if (!canTryLocal) {
+      let linkEl = item;
+      if (item.tagName !== "A") {
+        linkEl = document.createElement("a");
+        linkEl.innerHTML = item.innerHTML;
+        for (const attr of Array.from(item.attributes)) {
+          if (attr.name !== "role" && attr.name !== "tabindex") {
+            linkEl.setAttribute(attr.name, attr.value);
+          }
+        }
+        item.replaceWith(linkEl);
+      }
+      linkEl.setAttribute("href", bg.url);
+      linkEl.setAttribute("target", "_blank");
+      linkEl.setAttribute("rel", "noopener noreferrer");
+      linkEl.classList.add("scriptureLink", "scriptureLink--external");
+      linkEl.setAttribute(
+        "aria-label",
+        `Read ${parsed.displayRef} (${edition.label}) on Bible Gateway (opens in a new tab)`,
+      );
+
+      /* Offline graceful fallback: intercept only when browser reports offline */
+      linkEl.addEventListener("click", (event) => {
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          event.preventDefault();
+          showUnavailableScripture(modalTitle, cfg.OFFLINE_UNAVAILABLE_MESSAGE);
+        }
+      });
+      return;
+    }
+
+    /* Expected local resource with graceful external fallback on unexpected failure */
+    item.classList.add("scriptureLink");
+    item.setAttribute("role", "button");
+    item.setAttribute("tabindex", "0");
+    const openLocalWithFallback = () => {
+      if (failedLocalScriptureSlugs.has(parsed.localSlug)) {
+        showScriptureMessageModal(
+          modalTitle,
+          `<p>This passage could not be loaded locally.</p><p><a class="btn btn-light border border-dark" href="${bg.url}" target="_blank" rel="noopener noreferrer">Read ${parsed.displayRef} (${edition.label}) on Bible Gateway</a></p>`,
+          true,
+        );
+        return;
+      }
+      showLocalScripture(parsed.localSlug, parsed.displayRef, true, () => {
+        failedLocalScriptureSlugs.add(parsed.localSlug);
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          showUnavailableScripture(modalTitle, cfg.OFFLINE_UNAVAILABLE_MESSAGE);
+        } else {
+          showScriptureMessageModal(
+            modalTitle,
+            `<p>This passage could not be loaded locally.</p><p><a class="btn btn-light border border-dark" href="${bg.url}" target="_blank" rel="noopener noreferrer">Read ${parsed.displayRef} (${edition.label}) on Bible Gateway</a></p>`,
+            true,
+          );
+        }
+      });
+    };
+    item.addEventListener("click", openLocalWithFallback);
+    item.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openLocalWithFallback();
+      }
+    });
+  });
+}
+
 function linkifyScriptures() {
   const htmlEl = document.querySelector("html");
 
@@ -51,17 +186,8 @@ function linkifyScriptures() {
     );
     item.classList.add("scriptureLink");
   });
-}
 
-function showUnavailableScripture(reference) {
-  const scriptureModal = document.querySelector("#scriptureModal");
-  const title = scriptureModal?.querySelector(".modal-title");
-  const body = scriptureModal?.querySelector(".modal-body");
-  if (title) title.textContent = reference || "Scripture reference";
-  if (body) body.textContent = "This passage is not available in the offline scripture library.";
-  if (scriptureModal && window.bootstrap) {
-    new bootstrap.Modal(scriptureModal).show();
-  }
+  linkifyCanonicalScriptures(htmlEl.getAttribute("lang") || "en");
 }
 
 function getLanguageRoot(lang) {
@@ -73,10 +199,11 @@ function getLanguageRoot(lang) {
   }
 }
 
-function showLocalScripture(slug, reference, hasLocalText = true) {
+function showLocalScripture(slug, reference, hasLocalText = true, onUnavailable = null) {
   if (!hasLocalText) {
-    showUnavailableScripture(reference);
-    return Promise.resolve();
+    if (typeof onUnavailable === "function") onUnavailable();
+    else showUnavailableScripture(reference);
+    return Promise.resolve(false);
   }
 
   return new Promise((resolve, reject) => {
@@ -123,7 +250,7 @@ function showLocalScripture(slug, reference, hasLocalText = true) {
         modalBody = `<table class="table verses">${modalBody}</table>`;
 
         const searchTerm = `${data.book} ${data.chapter}`;
-        const href = `https://www.biblegateway.com/passage/?search=${searchTerm}&version=${data.version}`;
+        const href = `https://www.biblegateway.com/passage/?search=${encodeURIComponent(searchTerm)}&version=${encodeURIComponent(data.version)}`;
 
         let expandButton = `
           <div class="text-end">
@@ -158,10 +285,12 @@ function showLocalScripture(slug, reference, hasLocalText = true) {
         );
 
         scriptureModal.show();
+        resolve(true);
       })
       .catch(() => {
-        showUnavailableScripture(reference);
-        resolve();
+        if (typeof onUnavailable === "function") onUnavailable();
+        else showUnavailableScripture(reference);
+        resolve(false);
       });
   });
 }

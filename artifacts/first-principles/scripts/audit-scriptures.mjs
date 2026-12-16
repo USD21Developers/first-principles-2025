@@ -1,8 +1,11 @@
 import { readdirSync, readFileSync, existsSync } from "node:fs";
+import { createRequire } from "node:module";
 import { resolve, relative, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 
+const require = createRequire(import.meta.url);
 const root = fileURLToPath(new URL("../public/fp/", import.meta.url));
+const scriptureConfig = require(resolve(root, "_assets/js/scripture-config.js"));
 const locales = ["en", "es", "fr", "pt", "pt-eu", "zh"];
 
 /** Validate complete, ordered single-chapter verse coverage, not just file presence. */
@@ -42,8 +45,33 @@ function filesBelow(directory, filename) {
   });
 }
 
-export function auditScriptures({ locale, study } = {}) {
-  const report = { libraries: [], references: 0, issues: [] };
+function matchesSeries(relPagePath, series) {
+  if (!series) return true;
+  const isFfl = relPagePath === "faithful-for-life/index.html" ||
+    relPagePath.startsWith("faithful-for-life/");
+  if (series === "faithful-for-life") return isFfl;
+  if (series === "first-principles") return !isFfl;
+  throw new Error(`Unknown series: ${series}`);
+}
+
+export function auditScriptures({ locale, study, series } = {}) {
+  const report = {
+    libraries: [],
+    references: 0,
+    canonicalReferences: [],
+    summary: {
+      legacyCount: 0,
+      canonicalCount: 0,
+      validCanonical: 0,
+      completeLocal: 0,
+      verifiedLocalEdition: 0,
+      configuredExternal: 0,
+      verifiedExternal: 0,
+      unsupportedEdition: 0,
+      unknownLocalEdition: 0,
+    },
+    issues: [],
+  };
   const issue = (path, problem) => report.issues.push({
     path: relative(root, path), problem,
   });
@@ -53,7 +81,11 @@ export function auditScriptures({ locale, study } = {}) {
     const directory = resolve(root, routeLocale);
     // Read the HTML lang value: pt-eu intentionally uses the pt scripture library.
     const pages = filesBelow(directory, (name) => name === "index.html")
-      .filter((path) => !study || relative(directory, path) === `${study}/index.html`);
+      .filter((path) => {
+        const rel = relative(directory, path);
+        if (study && rel !== `${study}/index.html`) return false;
+        return matchesSeries(rel, series);
+      });
     if (study && pages.length === 0) {
       issue(resolve(directory, study, "index.html"), "study page not found");
     }
@@ -64,9 +96,13 @@ export function auditScriptures({ locale, study } = {}) {
       if (!language) { issue(path, "missing HTML language"); continue; }
       const library = resolve(directory, "_assets/scriptures", language);
       if (!libraries.has(library)) libraries.set(library, new Set());
-      const tags = html.replace(/<!--[\s\S]*?-->/g, "").match(/<[^>]*\bdata-scripture=["'][^>]+>/g) || [];
-      for (const tag of tags) {
+      const stripped = html.replace(/<!--[\s\S]*?-->/g, "");
+
+      /* Legacy data-scripture tags */
+      const legacyTags = stripped.match(/<[^>]*\bdata-scripture=["'][^>]+>/g) || [];
+      for (const tag of legacyTags) {
         report.references++;
+        report.summary.legacyCount++;
         const reference = /\bdata-scripture=["']([^"']+)["']/.exec(tag)[1];
         const parts = reference.split(",");
         if (![3, 4].includes(parts.length) || !parts.slice(1).every((n) => /^\d+$/.test(n)) ||
@@ -79,14 +115,85 @@ export function auditScriptures({ locale, study } = {}) {
         if (existsSync(passagePath)) libraries.get(library).add(passagePath);
         if (/\bdata-scripture-offline=["']false["']/.test(tag)) {
           issue(path, `explicitly unavailable: ${slug}`);
-        } else if (!existsSync(resolve(library, `${slug}.json`))) {
+        } else if (!existsSync(passagePath)) {
           issue(path, `missing passage: ${slug}`);
         }
+      }
+
+      /* Canonical data-scripture-ref tags (Option D) */
+      const canonicalTags = stripped.match(/<[^>]*\bdata-scripture-ref=["'][^>]+>/g) || [];
+      for (const tag of canonicalTags) {
+        report.references++;
+        report.summary.canonicalCount++;
+        const rawRef = /\bdata-scripture-ref=["']([^"']+)["']/.exec(tag)[1];
+        const explicitVersion = /\bdata-scripture-version=["']([^"']+)["']/.exec(tag)?.[1] || null;
+        const parsed = scriptureConfig.parseCanonicalRef(rawRef);
+        const edition = scriptureConfig.resolveEdition(routeLocale, explicitVersion);
+
+        if (!parsed.valid) {
+          issue(path, `invalid canonical reference: ${rawRef} (${parsed.error})`);
+          report.canonicalReferences.push({
+            path: relative(root, path),
+            locale: routeLocale,
+            canonical: rawRef,
+            edition: edition.id,
+            validCanonical: false,
+            completeLocal: false,
+            verifiedLocalEdition: false,
+            configuredExternal: false,
+            verifiedExternal: false,
+            unsupportedEdition: !edition.known || !edition.bgSupported,
+            unknownLocalEdition: !edition.localEditionVerified,
+            externalUrl: null,
+            redistributionAuthorization: "unverified-in-repo",
+          });
+          continue;
+        }
+
+        report.summary.validCanonical++;
+        const passagePath = parsed.localSlug ? resolve(library, `${parsed.localSlug}.json`) : null;
+        const completeLocal = Boolean(passagePath && existsSync(passagePath));
+        if (completeLocal) {
+          libraries.get(library).add(passagePath);
+          report.summary.completeLocal++;
+        }
+        const verifiedLocalEdition = completeLocal && Boolean(edition.localEditionVerified);
+        if (verifiedLocalEdition) report.summary.verifiedLocalEdition++;
+        const unknownLocalEdition = !edition.localEditionVerified;
+        if (unknownLocalEdition) report.summary.unknownLocalEdition++;
+
+        const bg = scriptureConfig.buildBibleGatewayUrl(parsed, routeLocale, explicitVersion);
+        const unsupportedEdition = !edition.known || !edition.bgSupported;
+        if (unsupportedEdition) {
+          report.summary.unsupportedEdition++;
+          if (!edition.known) {
+            issue(path, `unknown Bible edition override: ${explicitVersion}`);
+          }
+        }
+        if (bg.ok) report.summary.configuredExternal++;
+
+        report.canonicalReferences.push({
+          path: relative(root, path),
+          locale: routeLocale,
+          canonical: parsed.canonical,
+          format: parsed.format,
+          displayRef: parsed.displayRef,
+          edition: edition.id,
+          validCanonical: true,
+          completeLocal,
+          verifiedLocalEdition,
+          configuredExternal: bg.ok,
+          verifiedExternal: false, // Deterministic offline audit never assumes live external availability
+          unsupportedEdition,
+          unknownLocalEdition,
+          externalUrl: bg.ok ? bg.url : null,
+          redistributionAuthorization: "unverified-in-repo",
+        });
       }
     }
     for (const [library, referencedFiles] of libraries) {
       const language = basename(library);
-      const files = study ? [...referencedFiles].sort()
+      const files = (study || series) ? [...referencedFiles].sort()
         : filesBelow(library, (name) => name.endsWith(".json"));
       const uniqueVerses = new Set();
       for (const path of files) {
@@ -106,9 +213,42 @@ export function auditScriptures({ locale, study } = {}) {
   return report;
 }
 
+export function formatCanonicalCsv(report) {
+  const header = [
+    "path", "locale", "canonical", "format", "displayRef", "edition",
+    "validCanonical", "completeLocal", "verifiedLocalEdition",
+    "configuredExternal", "verifiedExternal", "unsupportedEdition",
+    "unknownLocalEdition", "externalUrl", "redistributionAuthorization",
+  ].join(",");
+  const esc = (v) => `"${String(v ?? "").replaceAll('"', '""')}"`;
+  const rows = report.canonicalReferences.map((r) => [
+    r.path, r.locale, r.canonical, r.format || "", r.displayRef || "", r.edition,
+    r.validCanonical, r.completeLocal, r.verifiedLocalEdition,
+    r.configuredExternal, r.verifiedExternal, r.unsupportedEdition,
+    r.unknownLocalEdition, r.externalUrl || "", r.redistributionAuthorization,
+  ].map(esc).join(","));
+  return [header, ...rows].join("\n");
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const argument = (name) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.split("=")[1];
-  const report = auditScriptures({ locale: argument("locale"), study: argument("study") });
-  console.log(JSON.stringify(report, null, 2));
+  const format = argument("format") || "json";
+  const report = auditScriptures({
+    locale: argument("locale"),
+    study: argument("study"),
+    series: argument("series"),
+  });
+  if (format === "csv") {
+    console.log(formatCanonicalCsv(report));
+  } else if (format === "text") {
+    console.log(
+      `References: ${report.references} (legacy: ${report.summary.legacyCount}, canonical: ${report.summary.canonicalCount})\n` +
+      `Canonical valid: ${report.summary.validCanonical}, complete local: ${report.summary.completeLocal}, ` +
+      `configured external: ${report.summary.configuredExternal}, unsupported edition: ${report.summary.unsupportedEdition}\n` +
+      `Issues: ${report.issues.length}`,
+    );
+  } else {
+    console.log(JSON.stringify(report, null, 2));
+  }
   process.exitCode = report.issues.length ? 1 : 0;
 }

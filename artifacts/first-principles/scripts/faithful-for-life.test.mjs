@@ -403,10 +403,10 @@ test("Pilot study preserves verbatim manuscript text, outline, Scripture metadat
   for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
     const href = match[1];
     if (/^(https?:|mailto:|javascript:|#)/.test(href)) continue;
-    assert.ok(
-      existsSync(resolve(fpRoot, "en/faithful-for-life/faithful-for-life", href)),
-      `Unresolved local path in pilot study: ${href}`,
-    );
+    const diskPath = href.startsWith("/fp/")
+      ? resolve(fpRoot, href.slice(4))
+      : resolve(fpRoot, "en/faithful-for-life/faithful-for-life", href);
+    assert.ok(existsSync(diskPath), `Unresolved local path in pilot study: ${href}`);
   }
 
   // Key verbatim phrases & typography
@@ -415,21 +415,35 @@ test("Pilot study preserves verbatim manuscript text, outline, Scripture metadat
     "To prepare the future disciple to faithfully follow Jesus all the way from the waters of baptism to our home in Heaven.",
     "<em>hypomon&#275;</em>",
     "Guilt says, &ldquo;I did bad&rdquo; &ndash; but shame says, &ldquo;I am bad!&rdquo;",
-    'data-scripture="Ephesians,4,3" data-scripture-title="Ephesians 4:3" data-scripture-offline="false"',
-    ">v.3</span>",
-    "<strong>1 John 1</strong>?",
+    'data-scripture-ref="EPH.4.3" data-scripture-offline="false">v.3</span>',
+    'data-scripture-ref="1JN.1" data-scripture-offline="false">1 John 1</span>',
     "<strong>Reflection:</strong> What are the most powerful things you can do now to build faithfulness that will last a lifetime?",
     "<strong>Faith Challenge:</strong> Ask several older disciples about what they have done and are now doing to remain faithful to the end.",
   ]) {
     assert.ok(html.includes(snippet), `Missing expected verbatim snippet: ${snippet}`);
   }
 
-  // Exactly 14 supported single-chapter references, all marked offline="false" (no fabricated local JSON)
-  const scriptureSpans = [...html.matchAll(/<span\b[^>]*data-scripture="[^"]+"[^>]*>/g)];
-  assert.equal(scriptureSpans.length, 14);
-  for (const [span] of scriptureSpans) {
-    assert.ok(span.includes('data-scripture-offline="false"'), `Expected offline="false" on ${span}`);
-  }
+  // All 15 pilot references upgraded to canonical data-scripture-ref
+  const canonicalSpans = [...html.matchAll(/data-scripture-ref="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(canonicalSpans, [
+    "JAS.1.12",
+    "ACT.2.36-42",
+    "REV.14.12-13",
+    "HEB.12.1-3",
+    "JHN.16.7-15",
+    "2TH.1.3-4",
+    "EPH.4.1-6",
+    "MAT.18.15",
+    "EPH.4.3",
+    "JER.30.21",
+    "PHP.1.6",
+    "2TH.2.15-17",
+    "ACT.20.35",
+    "1JN.1",
+    "REV.2.10-11",
+  ]);
+  assert.ok(html.includes('src="/fp/_assets/js/scripture-config.js"'));
+  assert.ok(!html.includes("ffl-scripture-note"), "temporary pilot note removed");
 
   // Footer links to both TOCs
   const footer = html.slice(html.indexOf("<footer"));
@@ -437,14 +451,215 @@ test("Pilot study preserves verbatim manuscript text, outline, Scripture metadat
   assert.ok(footer.includes('href="../"'));
 });
 
+test("scripture-config.js parses all canonical formats, rejects invalid IDs, and enforces edition integrity", async () => {
+  const { createRequire } = await import("node:module");
+  const require = createRequire(import.meta.url);
+  const cfg = require(resolve(fpRoot, "_assets/js/scripture-config.js"));
+
+  // All required formats
+  const cases = [
+    ["JAS.1.12", "single-verse", "James 1:12", "james-1-12"],
+    ["ACT.2.36-42", "contiguous-range", "Acts 2:36-42", "acts-2-36-42"],
+    ["1JN.1.5-2.2", "cross-chapter", "1 John 1:5-2:2", null],
+    ["GAL.5.16,18,25", "discontinuous", "Galatians 5:16, 18, 25", null],
+    ["2TI.4.6-8,18", "discontinuous", "2 Timothy 4:6-8, 18", null],
+    ["PSA.23", "whole-chapter", "Psalm 23", null],
+    ["1JN.1", "whole-chapter", "1 John 1", null],
+    ["JHN.1.1-3;3.16", "compound-same-book", "John 1:1-3; 3:16", null],
+    ["EPH.4.3", "single-verse", "Ephesians 4:3", "ephesians-4-3"],
+    ["HEB.12.1-2", "contiguous-range", "Hebrews 12:1-2", "hebrews-12-1-2"],
+  ];
+  for (const [ref, format, displayRef, localSlug] of cases) {
+    const parsed = cfg.parseCanonicalRef(ref);
+    assert.equal(parsed.valid, true, ref);
+    assert.equal(parsed.format, format, ref);
+    assert.equal(parsed.displayRef, displayRef, ref);
+    assert.equal(parsed.localSlug, localSlug, ref);
+  }
+
+  // Invalid / ambiguous IDs rejected
+  for (const bad of ["", "FOO.1.1", "ACT", "ACT.0.1", "ACT.2.10-5", "1JN.2.1-1.5", "JHN.3.16;ROM.5.8"]) {
+    assert.equal(cfg.parseCanonicalRef(bad).valid, false, `Expected invalid: ${bad}`);
+  }
+
+  // All 6 locale defaults + KJV override
+  for (const [locale, expectedBg] of [
+    ["en", "NIV"],
+    ["es", "NVI"],
+    ["fr", "SG21"],
+    ["pt", "NVI-PT"],
+    ["pt-eu", "NVI-PT"],
+    ["zh", "CNVS"],
+  ]) {
+    const res = cfg.buildBibleGatewayUrl("ACT.2.36-42", locale);
+    assert.equal(res.ok, true, locale);
+    assert.equal(
+      res.url,
+      `https://www.biblegateway.com/passage/?search=Acts%202%3A36-42&version=${encodeURIComponent(expectedBg)}`,
+    );
+  }
+
+  const kjv = cfg.buildBibleGatewayUrl("ECC.3.1,4", "en", "KJV");
+  assert.equal(kjv.ok, true);
+  assert.equal(kjv.url, "https://www.biblegateway.com/passage/?search=Ecclesiastes%203%3A1%2C%204&version=KJV");
+
+  // NIV-1984 never silently substitutes NIV 2011; unknown local NIV revision preserved
+  const niv84 = cfg.buildBibleGatewayUrl("JHN.14.31", "en", "NIV-1984");
+  assert.equal(niv84.ok, false);
+  assert.equal(niv84.reason, "unsupported-edition");
+  assert.match(niv84.message, /NIV 1984/);
+  assert.equal(cfg.EDITIONS["NIV-2011"].localEditionVerified, false);
+});
+
+test("global.js enhances canonical references into native external links, handles offline & NIV-1984, and preserves legacy Expand encoding", async () => {
+  const cfgSrc = read("_assets/js/scripture-config.js");
+  const globalSrc = read("en/_assets/js/global.js");
+
+  const fetched = [];
+  const modalTitle = createFakeElement("h1");
+  const modalBody = createFakeElement("div");
+  let modalShows = 0;
+
+  function makeAttrEl(tag, attrs, text) {
+    const el = createFakeElement(tag);
+    el.innerHTML = text;
+    el.textContent = text;
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+    el.replaceWith = (next) => { el._replacedBy = next; };
+    return el;
+  }
+
+  const extSpan = makeAttrEl("span", { "data-scripture-ref": "ACT.2.36-42", "data-scripture-offline": "false" }, "Acts 2:36-42");
+  const niv84Span = makeAttrEl("span", { "data-scripture-ref": "JHN.14.31", "data-scripture-version": "NIV-1984", "data-scripture-offline": "false" }, "John 14:31 NIV 1984");
+  const localFailSpan = makeAttrEl("span", { "data-scripture-ref": "ACT.2.36-42", "data-scripture-version": "SG21", "data-scripture-offline": "true" }, "Actes 2:36-42");
+
+  const navState = { onLine: true };
+  const sandbox = {
+    window: {
+      location: { host: "usd21.app", origin: "https://usd21.app", href: "https://usd21.app/fp/en/faithful-for-life/faithful-for-life/" },
+      addEventListener() {},
+      bootstrap: { Modal: class { show() { modalShows++; } } },
+    },
+    bootstrap: { Modal: class { show() { modalShows++; } } },
+    navigator: navState,
+    localStorage: createMemoryStorage(),
+    document: {
+      addEventListener() {},
+      createElement: (tag) => {
+        const el = createFakeElement(tag);
+        Object.defineProperty(el, "attributes", {
+          get() { return Object.entries(this._attrs || {}).map(([name, value]) => ({ name, value })); },
+        });
+        el._attrs = {};
+        el.setAttribute = (k, v) => { el._attrs[k] = String(v); };
+        el.getAttribute = (k) => (k in el._attrs ? el._attrs[k] : null);
+        return el;
+      },
+      getElementById: () => createFakeElement("div"),
+      querySelector: (sel) => {
+        if (sel === "html") return { getAttribute: () => "en", hasAttribute: () => true };
+        if (sel === "#scriptureModal") return { querySelector: (s) => (s === ".modal-title" ? modalTitle : modalBody) };
+        if (sel === "#scriptureModal .modal-title") return modalTitle;
+        if (sel === "#scriptureModal .modal-body") return modalBody;
+        return createFakeElement("div");
+      },
+      querySelectorAll: (sel) => {
+        if (sel === "[data-scripture-ref]") return [extSpan, niv84Span, localFailSpan];
+        return [];
+      },
+    },
+    fetch: async (url) => {
+      fetched.push(url);
+      if (url.includes("romans-3-23")) {
+        return {
+          ok: true,
+          json: async () => ({
+            display: "Romans 3:23",
+            version: "NIV",
+            book: "Romans",
+            chapter: 3,
+            verses: [[23, "synthetic verse"]],
+          }),
+        };
+      }
+      return { ok: false, status: 404 };
+    },
+    URL,
+    console,
+  };
+
+  // Fix attributes array on extSpan/niv84Span/localFailSpan for Array.from(item.attributes)
+  for (const sp of [extSpan, niv84Span, localFailSpan]) {
+    const raw = { ...sp.attributes };
+    Object.defineProperty(sp, "attributes", {
+      get() { return Object.entries(raw).map(([name, value]) => ({ name, value })); },
+    });
+    sp.getAttribute = (k) => (k in raw ? raw[k] : null);
+    sp.setAttribute = (k, v) => { raw[k] = String(v); };
+  }
+
+  vm.runInNewContext(`${cfgSrc}\nwindow.FPScriptureConfig = FPScriptureConfig;\n${globalSrc}\nphrasesGlobal = { expand: "Expand" };`, sandbox);
+  sandbox.linkifyScriptures();
+
+  // 1. Known unavailable local resource -> native <a>, zero local fetches
+  const upgraded = extSpan._replacedBy;
+  assert.equal(upgraded.tagName, "A");
+  assert.equal(upgraded.getAttribute("href"), "https://www.biblegateway.com/passage/?search=Acts%202%3A36-42&version=NIV");
+  assert.equal(upgraded.getAttribute("target"), "_blank");
+  assert.equal(upgraded.getAttribute("rel"), "noopener noreferrer");
+  assert.equal(fetched.length, 0);
+
+  // 2. Offline click intercepts cleanly and opens honest offline modal
+  navState.onLine = false;
+  let prevented = false;
+  upgraded.listeners.click[0]({ preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.equal(modalTitle.textContent, "Acts 2:36-42 (NIV)");
+  assert.match(modalBody.textContent, /not available offline/i);
+
+  // 3. NIV-1984 opens honest edition-unavailable modal, no link created
+  assert.equal(niv84Span._replacedBy, undefined);
+  niv84Span.listeners.click[0]();
+  assert.equal(modalTitle.textContent, "John 14:31 (NIV 1984)");
+  assert.match(modalBody.textContent, /NIV 1984/);
+
+  // 4. Unexpected local failure falls back gracefully with external link & caches failure
+  navState.onLine = true;
+  localFailSpan.listeners.click[0]();
+  await new Promise((r) => setImmediate(r));
+  await new Promise((r) => setImmediate(r));
+  assert.equal(fetched.length, 1);
+  assert.ok(modalBody.innerHTML.includes("version=SG21"));
+  localFailSpan.listeners.click[0]();
+  assert.equal(fetched.length, 1, "does not repeat failed local fetch");
+
+  // 5. Legacy Expand link preserves whole-chapter semantics with proper URL encoding
+  await sandbox.showLocalScripture("romans-3-23", "Romans 3:23", true);
+  assert.ok(modalBody.innerHTML.includes("search=Romans%203&version=NIV"));
+});
+
+test("audit-scriptures.mjs reports canonical references cleanly with series filter and CSV output", async () => {
+  const { auditScriptures, formatCanonicalCsv } = await import("./audit-scriptures.mjs");
+  const report = auditScriptures({ locale: "en", series: "faithful-for-life" });
+  assert.equal(report.issues.length, 0);
+  assert.equal(report.summary.canonicalCount, 15);
+  assert.equal(report.summary.validCanonical, 15);
+  assert.equal(report.summary.configuredExternal, 15);
+  assert.equal(report.summary.verifiedExternal, 0);
+  const csv = formatCanonicalCsv(report);
+  assert.ok(csv.includes('"JAS.1.12"'));
+  assert.ok(csv.includes('"1JN.1"'));
+});
+
 test("Additional Studies en-decorations.json exists and parses as an empty array", () => {
   const raw = read("en/additional-studies/i18n/en-decorations.json");
   assert.deepEqual(JSON.parse(raw), []);
 });
 
-test("Generated fp/sw.js precaches Faithful For Life TOC, pilot study, and decorations assets and excludes source PDF", () => {
+test("Generated fp/sw.js precaches shared scripture-config.js, TOC, pilot study, and decorations assets and excludes source PDF", () => {
   const sw = read("sw.js");
   for (const asset of [
+    "_assets/js/scripture-config.js",
     "en/additional-studies/i18n/en-decorations.json",
     "en/faithful-for-life/index.html",
     "en/faithful-for-life/logic.js",
