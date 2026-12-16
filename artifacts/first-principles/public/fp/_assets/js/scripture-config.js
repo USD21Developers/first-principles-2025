@@ -142,6 +142,18 @@
       localEditionVerified: false,
       versification: "protestant",
     },
+    RSV: {
+      id: "RSV",
+      language: "en",
+      translation: "Revised Standard Version",
+      revision: "1971",
+      label: "RSV",
+      bgCode: "RSV",
+      bgSupported: true,
+      localVersionTag: null,
+      localEditionVerified: false,
+      versification: "protestant",
+    },
     NVI: {
       id: "NVI",
       language: "es",
