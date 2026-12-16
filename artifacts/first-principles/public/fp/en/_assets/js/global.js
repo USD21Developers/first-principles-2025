@@ -64,6 +64,15 @@ function showUnavailableScripture(reference) {
   }
 }
 
+function getLanguageRoot(lang) {
+  switch (window.location.host) {
+    case "usd21developers.github.io":
+      return `https://usd21developers.github.io/first-principles-2025/fp/${lang}`;
+    default:
+      return `${window.location.origin}/fp/${lang}`;
+  }
+}
+
 function showLocalScripture(slug, reference, hasLocalText = true) {
   if (!hasLocalText) {
     showUnavailableScripture(reference);
@@ -72,9 +81,10 @@ function showLocalScripture(slug, reference, hasLocalText = true) {
 
   return new Promise((resolve, reject) => {
     const htmlEl = document.querySelector("html");
-    const lang = htmlEl.getAttribute("lang");
+    const lang = htmlEl.getAttribute("lang") || "en";
+    const assetBase = `${getLanguageRoot(lang)}/_assets`;
 
-    const endpoint = `../_assets/scriptures/${lang}/${slug}.json`;
+    const endpoint = `${assetBase}/scriptures/${lang}/${slug}.json`;
 
     fetch(endpoint)
       .then((res) => {
@@ -120,7 +130,7 @@ function showLocalScripture(slug, reference, hasLocalText = true) {
             <hr>
             <a class="btn btn-light border border-dark my-3" href="${href}" target="_blank" rel="noopener noreferrer">
               <i>${getGlobalPhrase("expand")}</i>
-              <img src="../_assets/img/icons/chevron-right.svg" />
+              <img src="${assetBase}/img/icons/chevron-right.svg" />
             </a>
           </div>
         `;
@@ -132,7 +142,7 @@ function showLocalScripture(slug, reference, hasLocalText = true) {
               <hr>
               <a class="btn btn-light border border-dark my-3" href="${href}" rel="noopener noreferrer">
                 <i>${getGlobalPhrase("expand")}</i>
-                <img src="../_assets/img/icons/chevron-right.svg" />
+                <img src="${assetBase}/img/icons/chevron-right.svg" />
               </a>
             </div>
           `;
@@ -206,22 +216,16 @@ function translate() {
     let globalRoot;
     let endpoint;
 
-    let lang = document.querySelector("html").getAttribute("lang");
+    let lang = document.querySelector("html").getAttribute("lang") || "en";
+    globalRoot = getLanguageRoot(lang);
 
     switch (window.location.host) {
       case "127.0.0.1:5500":
         root = window.location.href.replace("index.html", "");
-        globalRoot = `${window.location.origin}/fp/${lang}`;
-        endpoint = `${root}i18n/${lang}.json`;
-        break;
-      case "usd21developers.github.io":
-        root = window.location.href;
-        globalRoot = `https://usd21developers.github.io/first-principles-2025/fp/${lang}`;
         endpoint = `${root}i18n/${lang}.json`;
         break;
       default:
         root = new URL("./", window.location.href).href;
-        globalRoot = `${window.location.origin}/fp/${lang}`;
         endpoint = `${root}i18n/${lang}.json`;
     }
 

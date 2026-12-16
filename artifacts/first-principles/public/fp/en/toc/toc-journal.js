@@ -4,25 +4,75 @@
   var GENERAL_KEY = 'fp_notes_general';
   var JOURNAL_PREFIX = 'fp_journal_';
 
-  var STUDIES = [
-    { slug: 'seeking-god',         name: 'Seeking God',                 color: '#c0392b' },
-    { slug: 'word',                name: 'The Word',                    color: '#e67e22' },
-    { slug: 'discipleship',        name: 'Discipleship',                color: '#c9a007' },
-    { slug: 'kingdom',             name: 'Kingdom',                     color: '#1d8348' },
-    { slug: 'sin-repentance',      name: 'Sin & Repentance',            color: '#717d7e' },
-    { slug: 'light-darkness',      name: 'Light & Darkness',            color: '#1a6fa8' },
-    { slug: 'cross',               name: 'The Cross',                   color: '#7d3c98' },
-    { slug: 'church',              name: 'The Church',                  color: '#148f77' },
-    { slug: 'holy-spirit-baptism', name: 'HS Baptism',                  color: '#154360' },
-    { slug: 'holy-spirit-gifts',   name: 'HS Gifts',                    color: '#884ea0' },
-    { slug: 'nt-conversion',       name: 'NT Conversion',               color: '#922b21' },
-    { slug: 'after-baptism',       name: 'After Baptism',               color: '#196f3d' },
-    { slug: 'christ-is-your-life', name: 'Christ Is Your Life',         color: '#935116' },
-    { slug: 'best-friends',        name: 'Best Friends',                color: '#0e6655' },
-    { slug: 'the-mission',         name: 'The Mission',                 color: '#4a235a' },
-    { slug: 'persecution',         name: 'Persecution',                  color: '#922b21' },
-    { slug: 'light-darkness-legacy', name: 'Light And Darkness (Legacy)', color: '#1a6fa8' },
+  var FP_STUDIES = [
+    { slug: 'seeking-god',         name: 'Seeking God',                 color: '#c0392b', series: 'first-principles', implemented: true },
+    { slug: 'word',                name: 'The Word',                    color: '#e67e22', series: 'first-principles', implemented: true },
+    { slug: 'discipleship',        name: 'Discipleship',                color: '#c9a007', series: 'first-principles', implemented: true },
+    { slug: 'kingdom',             name: 'Kingdom',                     color: '#1d8348', series: 'first-principles', implemented: true },
+    { slug: 'sin-repentance',      name: 'Sin & Repentance',            color: '#717d7e', series: 'first-principles', implemented: true },
+    { slug: 'light-darkness',      name: 'Light & Darkness',            color: '#1a6fa8', series: 'first-principles', implemented: true },
+    { slug: 'cross',               name: 'The Cross',                   color: '#7d3c98', series: 'first-principles', implemented: true },
+    { slug: 'church',              name: 'The Church',                  color: '#148f77', series: 'first-principles', implemented: true },
+    { slug: 'holy-spirit-baptism', name: 'HS Baptism',                  color: '#154360', series: 'first-principles', implemented: true },
+    { slug: 'holy-spirit-gifts',   name: 'HS Gifts',                    color: '#884ea0', series: 'first-principles', implemented: true },
+    { slug: 'nt-conversion',       name: 'NT Conversion',               color: '#922b21', series: 'first-principles', implemented: true },
+    { slug: 'after-baptism',       name: 'After Baptism',               color: '#196f3d', series: 'first-principles', implemented: true },
+    { slug: 'christ-is-your-life', name: 'Christ Is Your Life',         color: '#935116', series: 'first-principles', implemented: true },
+    { slug: 'best-friends',        name: 'Best Friends',                color: '#0e6655', series: 'first-principles', implemented: true },
+    { slug: 'the-mission',         name: 'The Mission',                 color: '#4a235a', series: 'first-principles', implemented: true },
+    { slug: 'persecution',         name: 'Persecution',                 color: '#922b21', series: 'first-principles', implemented: true },
+    { slug: 'light-darkness-legacy', name: 'Light And Darkness (Legacy)', color: '#1a6fa8', series: 'first-principles', implemented: true },
   ];
+
+  var FFL_STUDIES = [
+    { slug: 'foreword', name: 'Foreword', color: '#2c5f2d', series: 'faithful-for-life', implemented: false },
+    { slug: 'faithful-for-life', name: 'Faithful For Life', color: '#1f6f50', series: 'faithful-for-life', implemented: false },
+    { slug: 'the-lord-is-my-shepherd', name: 'The Lord Is My Shepherd', color: '#2e7d32', series: 'faithful-for-life', implemented: false },
+    { slug: 'king-of-kings-and-lord-of-lords', name: 'King Of Kings And Lord Of Lords', color: '#8d6e18', series: 'faithful-for-life', implemented: false },
+    { slug: 'live-by-the-spirit', name: 'Live By The Spirit', color: '#1a6fa8', series: 'faithful-for-life', implemented: false },
+    { slug: 'i-love-your-commands', name: 'I Love Your Commands', color: '#6c3483', series: 'faithful-for-life', implemented: false },
+    { slug: 'pray-continually', name: 'Pray Continually', color: '#148f77', series: 'faithful-for-life', implemented: false },
+    { slug: 'love-in-action', name: 'Love In Action', color: '#b03a2e', series: 'faithful-for-life', implemented: false },
+    { slug: 'christ-in-you', name: 'Christ In You (Discipling Relationships)', color: '#1f618d', series: 'faithful-for-life', implemented: false },
+    { slug: 'gods-holy-people', name: 'God\u2019s Holy People', color: '#5b2c6f', series: 'faithful-for-life', implemented: false },
+    { slug: 'gods-grace-in-the-life-of-every-christian', name: 'God\u2019s Grace in the Life of Every Christian', color: '#117864', series: 'faithful-for-life', implemented: false },
+    { slug: 'worship-the-king', name: 'Worship The King', color: '#9a7d0a', series: 'faithful-for-life', implemented: false },
+    { slug: 'give-yourselves-fully', name: 'Give Yourselves Fully', color: '#a04000', series: 'faithful-for-life', implemented: false },
+    { slug: 'shepherding-gods-people', name: 'Shepherding God\u2019s People', color: '#196f3d', series: 'faithful-for-life', implemented: false },
+    { slug: 'personal-finances-and-godly-responsibility-with-money', name: 'Personal Finances and Godly Responsibility with Money', color: '#2e4053', series: 'faithful-for-life', implemented: false },
+    { slug: 'two-are-better-than-one', name: 'Two Are Better Than One', color: '#7d3c98', series: 'faithful-for-life', implemented: false },
+    { slug: 'spiritual-parenting', name: 'Spiritual Parenting', color: '#1e8449', series: 'faithful-for-life', implemented: false },
+    { slug: 'complete-unity', name: 'Complete Unity', color: '#154360', series: 'faithful-for-life', implemented: false },
+    { slug: 'hope-in-the-midst-of-grief', name: 'Hope in the Midst of Grief', color: '#4a235a', series: 'faithful-for-life', implemented: false },
+    { slug: 'appendix-a', name: 'Appendix A: Personal Budget', color: '#566573', series: 'faithful-for-life', implemented: false },
+    { slug: 'appendix-b', name: 'Appendix B: Stages of Grief', color: '#566573', series: 'faithful-for-life', implemented: false },
+  ];
+
+  function getSeriesMode() {
+    return (document.body && document.body.getAttribute('data-journal-series')) || 'all';
+  }
+
+  function studyKey(study) {
+    return study.series === 'faithful-for-life'
+      ? (JOURNAL_PREFIX + 'ffl_' + study.slug)
+      : (JOURNAL_PREFIX + study.slug);
+  }
+
+  function studyHref(study) {
+    if (!study || !study.implemented) return null;
+    if (study.series === 'faithful-for-life') {
+      return getSeriesMode() === 'faithful-for-life'
+        ? ('./' + study.slug + '/')
+        : ('../faithful-for-life/' + study.slug + '/');
+    }
+    return '../' + study.slug + '/';
+  }
+
+  function getVisibleStudies() {
+    return getSeriesMode() === 'faithful-for-life'
+      ? FFL_STUDIES
+      : FP_STUDIES.concat(FFL_STUDIES);
+  }
 
   /* ── Storage helpers ─────────────────────────────────────── */
   function storageOk() {
@@ -227,7 +277,7 @@
   function openPanel(study) {
     returnMode   = 'list';
     currentStudy = study; /* null = general notes */
-    currentKey   = study ? (JOURNAL_PREFIX + study.slug) : GENERAL_KEY;
+    currentKey   = study ? studyKey(study) : GENERAL_KEY;
 
     /* Header */
     var color = study ? study.color : '#1a5f4a';
@@ -235,9 +285,10 @@
     panelDot.style.background = color;
     panelDot.style.display = 'inline-block';
 
-    /* Go-to-study link */
-    if (study) {
-      goStudyBtn.href  = '../' + study.slug + '/';
+    /* Go-to-study link (hidden for unimplemented studies to prevent broken links) */
+    var href = studyHref(study);
+    if (href) {
+      goStudyBtn.href  = href;
       goStudyBtn.style.display = '';
     } else {
       goStudyBtn.style.display = 'none';
@@ -502,8 +553,8 @@
     tabCol.appendChild(spacer);
 
     /* Study tabs (only if entries exist) */
-    STUDIES.forEach(function (study) {
-      var count = loadEntries(JOURNAL_PREFIX + study.slug)
+    getVisibleStudies().forEach(function (study) {
+      var count = loadEntries(studyKey(study))
         .filter(function (e) { return (e.text || '').trim(); }).length;
       if (count > 0) {
         (function (s, c) {
@@ -516,7 +567,8 @@
     var allSpacer = document.createElement('div');
     allSpacer.className = 'toc-tab-spacer';
     tabCol.appendChild(allSpacer);
-    tabCol.appendChild(makeTab('All Journals', '#374151', 0, openAllJournals));
+    var allLabel = getSeriesMode() === 'faithful-for-life' ? 'FFL Journals' : 'All Journals';
+    tabCol.appendChild(makeTab(allLabel, '#374151', 0, openAllJournals));
   }
 
   function makeTab(label, color, count, onclick) {
@@ -546,12 +598,18 @@
   }
 
   /* ── All Journals ─────────────────────────────────────────── */
+  function allViewTitle() {
+    return getSeriesMode() === 'faithful-for-life'
+      ? 'Faithful For Life Journals'
+      : 'All Journals';
+  }
+
   function openAllJournals() {
     returnMode   = 'all';
     currentStudy = null;
     currentKey   = null;
 
-    panelTitle.textContent = 'All Journals';
+    panelTitle.textContent = allViewTitle();
     panelDot.style.background = '#374151';
     panelDot.style.display = 'inline-block';
     goStudyBtn.style.display = 'none';
@@ -570,38 +628,61 @@
     editView.style.display  = 'none';
     allView.style.display   = 'flex';
 
-    panelTitle.textContent = 'All Journals';
+    panelTitle.textContent = allViewTitle();
     panelDot.style.background = '#374151';
     goStudyBtn.style.display = 'none';
 
     renderAllView();
   }
 
+  function appendSeriesGroup(title, studiesList, showGroupHeading) {
+    var sections = [];
+    studiesList.forEach(function (study) {
+      var key = studyKey(study);
+      var entries = loadEntries(key).filter(function (e) { return (e.text || '').trim(); });
+      if (entries.length > 0) {
+        sections.push(makeAllSection(study, study.color, study.name, key, entries));
+      }
+    });
+    if (!sections.length) return false;
+    if (showGroupHeading) {
+      var groupHeading = document.createElement('div');
+      groupHeading.className = 'toc-all-series-heading';
+      groupHeading.textContent = title;
+      allView.appendChild(groupHeading);
+    }
+    sections.forEach(function (section) { allView.appendChild(section); });
+    return true;
+  }
+
   function renderAllView() {
     allView.innerHTML = '';
     var hasAny = false;
+    var isFflOnly = getSeriesMode() === 'faithful-for-life';
 
-    /* General Notes */
-    var genEntries = loadEntries(GENERAL_KEY).filter(function (e) { return (e.text || '').trim(); });
-    if (genEntries.length > 0) {
-      hasAny = true;
-      allView.appendChild(makeAllSection(null, '#1a5f4a', 'General Notes', GENERAL_KEY, genEntries));
-    }
-
-    /* Studies in order */
-    STUDIES.forEach(function (study) {
-      var key = JOURNAL_PREFIX + study.slug;
-      var entries = loadEntries(key).filter(function (e) { return (e.text || '').trim(); });
-      if (entries.length > 0) {
+    if (isFflOnly) {
+      if (appendSeriesGroup('Faithful For Life', FFL_STUDIES, false)) {
         hasAny = true;
-        allView.appendChild(makeAllSection(study, study.color, study.name, key, entries));
       }
-    });
+    } else {
+      /* General Notes */
+      var genEntries = loadEntries(GENERAL_KEY).filter(function (e) { return (e.text || '').trim(); });
+      if (genEntries.length > 0) {
+        hasAny = true;
+        allView.appendChild(makeAllSection(null, '#1a5f4a', 'General Notes', GENERAL_KEY, genEntries));
+      }
+
+      /* Both series, visually grouped */
+      if (appendSeriesGroup('First Principles', FP_STUDIES, true)) hasAny = true;
+      if (appendSeriesGroup('Faithful For Life', FFL_STUDIES, true)) hasAny = true;
+    }
 
     if (!hasAny) {
       var empty = document.createElement('p');
       empty.className = 'toc-all-empty';
-      empty.textContent = 'No journal entries yet.';
+      empty.textContent = isFflOnly
+        ? 'No Faithful For Life journal entries yet.'
+        : 'No journal entries yet.';
       allView.appendChild(empty);
     }
   }
@@ -650,8 +731,9 @@
           panelTitle.textContent = n;
           panelDot.style.background = c;
           panelDot.style.display = 'inline-block';
-          if (s) { goStudyBtn.href = '../' + s.slug + '/'; goStudyBtn.style.display = ''; }
-          else   { goStudyBtn.style.display = 'none'; }
+          var href = studyHref(s);
+          if (href) { goStudyBtn.href = href; goStudyBtn.style.display = ''; }
+          else      { goStudyBtn.style.display = 'none'; }
 
           openEditView(id);
         }

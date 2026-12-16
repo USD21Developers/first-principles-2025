@@ -466,6 +466,18 @@
 
 .toc-all-section:last-child { border-bottom: none; }
 
+.toc-all-series-heading {
+  padding: 10px 16px 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #1a5f4a;
+  background: #eef5f2;
+  border-top: 1px solid #d7e6df;
+  border-bottom: 1px solid #d7e6df;
+}
+
 .toc-all-heading {
   display: flex;
   align-items: center;

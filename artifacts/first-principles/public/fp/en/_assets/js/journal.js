@@ -23,11 +23,32 @@
     'the-mission':         '#4a235a',
     'persecution':         '#922b21',
     'light-darkness-legacy': '#1a6fa8',
+    'ffl_foreword':        '#2c5f2d',
+    'ffl_faithful-for-life': '#1f6f50',
+    'ffl_the-lord-is-my-shepherd': '#2e7d32',
+    'ffl_king-of-kings-and-lord-of-lords': '#8d6e18',
+    'ffl_live-by-the-spirit': '#1a6fa8',
+    'ffl_i-love-your-commands': '#6c3483',
+    'ffl_pray-continually': '#148f77',
+    'ffl_love-in-action': '#b03a2e',
+    'ffl_christ-in-you': '#1f618d',
+    'ffl_gods-holy-people': '#5b2c6f',
+    'ffl_gods-grace-in-the-life-of-every-christian': '#117864',
+    'ffl_worship-the-king': '#9a7d0a',
+    'ffl_give-yourselves-fully': '#a04000',
+    'ffl_shepherding-gods-people': '#196f3d',
+    'ffl_personal-finances-and-godly-responsibility-with-money': '#2e4053',
+    'ffl_two-are-better-than-one': '#7d3c98',
+    'ffl_spiritual-parenting': '#1e8449',
+    'ffl_complete-unity': '#154360',
+    'ffl_hope-in-the-midst-of-grief': '#4a235a',
+    'ffl_appendix-a': '#566573',
+    'ffl_appendix-b': '#566573',
   };
 
   /* ── Storage key helpers ──────────────────────────────────── */
   function getSlug() {
-    var path = window.location.pathname.replace(/\/$/, '');
+    var path = window.location.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '');
     var parts = path.split('/');
     for (var i = parts.length - 1; i >= 0; i--) {
       if (parts[i]) return parts[i];
@@ -35,9 +56,16 @@
     return 'unknown';
   }
 
-  function journalKey() { return JOURNAL_PFX + getSlug(); }
+  function getStudyId() {
+    var path = window.location.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '');
+    var fflMatch = path.match(/\/fp\/[^/]+\/faithful-for-life\/([^/]+)$/);
+    if (fflMatch) return 'ffl_' + fflMatch[1];
+    return getSlug();
+  }
 
-  function studyColor() { return STUDY_COLORS[getSlug()] || '#2c6e49'; }
+  function journalKey() { return JOURNAL_PFX + getStudyId(); }
+
+  function studyColor() { return STUDY_COLORS[getStudyId()] || STUDY_COLORS[getSlug()] || '#2c6e49'; }
 
   function storageAvailable() {
     try {
@@ -154,7 +182,7 @@
 
   /* Extra fields stored when saving a Note from a study page */
   function notesExtra() {
-    return { studySlug: getSlug(), studyName: getStudyTitle() };
+    return { studySlug: getStudyId(), studyName: getStudyTitle() };
   }
 
   /* ── State ────────────────────────────────────────────────── */

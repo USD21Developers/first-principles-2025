@@ -1,0 +1,411 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+
+const fpRoot = fileURLToPath(new URL("../public/fp/", import.meta.url));
+const read = (relPath) => readFileSync(resolve(fpRoot, relPath), "utf8");
+
+const EXPECTED_FFL_STUDIES = [
+  { slug: "faithful-for-life", title: "Faithful For Life" },
+  { slug: "the-lord-is-my-shepherd", title: "The Lord Is My Shepherd" },
+  { slug: "king-of-kings-and-lord-of-lords", title: "King Of Kings And Lord Of Lords" },
+  { slug: "live-by-the-spirit", title: "Live By The Spirit" },
+  { slug: "i-love-your-commands", title: "I Love Your Commands" },
+  { slug: "pray-continually", title: "Pray Continually" },
+  { slug: "love-in-action", title: "Love In Action" },
+  { slug: "christ-in-you", title: "Christ In You (Discipling Relationships)" },
+  { slug: "gods-holy-people", title: "God’s Holy People" },
+  { slug: "gods-grace-in-the-life-of-every-christian", title: "God’s Grace in the Life of Every Christian" },
+  { slug: "worship-the-king", title: "Worship The King" },
+  { slug: "give-yourselves-fully", title: "Give Yourselves Fully" },
+  { slug: "shepherding-gods-people", title: "Shepherding God’s People" },
+  { slug: "personal-finances-and-godly-responsibility-with-money", title: "Personal Finances and Godly Responsibility with Money" },
+  { slug: "two-are-better-than-one", title: "Two Are Better Than One" },
+  { slug: "spiritual-parenting", title: "Spiritual Parenting" },
+  { slug: "complete-unity", title: "Complete Unity" },
+  { slug: "hope-in-the-midst-of-grief", title: "Hope in the Midst of Grief" },
+];
+
+function createMemoryStorage(initial = {}) {
+  const store = new Map(Object.entries(initial));
+  return {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(k, String(v)); },
+    removeItem: (k) => { store.delete(k); },
+    _dump: () => Object.fromEntries(store.entries()),
+  };
+}
+
+function createFakeElement(tagName) {
+  const el = {
+    tagName: tagName.toUpperCase(),
+    id: "",
+    className: "",
+    href: "",
+    textContent: "",
+    innerHTML: "",
+    value: "",
+    style: {},
+    attributes: {},
+    children: [],
+    listeners: {},
+    classList: {
+      _set: new Set(),
+      add(...cls) { cls.forEach((c) => this._set.add(c)); },
+      remove(...cls) { cls.forEach((c) => this._set.delete(c)); },
+      contains(c) { return this._set.has(c); },
+    },
+    setAttribute(k, v) { this.attributes[k] = String(v); },
+    getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attributes, k) ? this.attributes[k] : null; },
+    appendChild(child) { child.parentNode = this; this.children.push(child); return child; },
+    insertBefore(child, ref) {
+      child.parentNode = this;
+      const idx = this.children.indexOf(ref);
+      if (idx === -1) this.children.push(child);
+      else this.children.splice(idx, 0, child);
+      return child;
+    },
+    addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); },
+    querySelector(sel) {
+      if (sel === ".jib-btn") return createFakeElement("button");
+      return createFakeElement("div");
+    },
+    focus() {},
+  };
+  return el;
+}
+
+test("Both Additional Studies menus place Faithful For Life between Doctrinal / Conversion and Follow Up Studies", () => {
+  for (const route of ["additional-studies", "toc"]) {
+    const html = read(`en/${route}/index.html`);
+    const doctrinalIdx = html.indexOf("Doctrinal / Conversion");
+    const fflHeadingIdx = html.indexOf(">Faithful For Life<");
+    const fflLinkIdx = html.indexOf('href="../faithful-for-life/"');
+    const fflTitleIdx = html.indexOf("Faithful For Life Bible Studies");
+    const followUpIdx = html.indexOf("Follow Up Studies");
+
+    assert.ok(doctrinalIdx > -1, route);
+    assert.ok(fflHeadingIdx > doctrinalIdx, `${route}: Faithful For Life after Doctrinal / Conversion`);
+    assert.ok(fflLinkIdx > fflHeadingIdx && fflTitleIdx > fflLinkIdx, `${route}: menu item present`);
+    assert.ok(followUpIdx > fflTitleIdx, `${route}: Faithful For Life before Follow Up Studies`);
+  }
+
+  const addStudiesHead = read("en/additional-studies/index.html").split("</head>")[0];
+  assert.doesNotMatch(addStudiesHead, /<li\b/i, "stray <li> removed from <head>");
+});
+
+test("Faithful For Life TOC preserves exact canonical titles, ordering, cover artwork, acknowledgments, and has no broken links", () => {
+  const html = read("en/faithful-for-life/index.html");
+
+  assert.match(html, /<a class="home_icon" href="\.\.\/toc\/"/);
+  assert.match(html, /src="img\/cover\.webp"[^>]*width="640"[^>]*height="1000"/);
+  assert.ok(existsSync(resolve(fpRoot, "en/faithful-for-life/img/cover.webp")));
+
+  // Exact published ordering: Foreword -> 18 studies -> Appendix A -> Appendix B
+  const orderedLabels = [
+    "Foreword",
+    ...EXPECTED_FFL_STUDIES.map((s) => s.title.replaceAll("’", "&rsquo;")),
+    "Appendix A: Personal Budget",
+    "Appendix B: Stages of Grief",
+  ];
+  let cursor = html.indexOf("<main");
+  for (const label of orderedLabels) {
+    const pos = html.indexOf(label, cursor);
+    assert.ok(pos > cursor, `Expected '${label}' in published order`);
+    cursor = pos + label.length;
+  }
+
+  // Unimplemented entries must be non-interactive (no <a> pointing inside faithful-for-life/<slug>)
+  for (const s of EXPECTED_FFL_STUDIES) {
+    assert.doesNotMatch(html, new RegExp(`href="\\.?/?${s.slug}/"`), `Unimplemented study ${s.slug} must not be a link`);
+  }
+  for (const extra of ["foreword", "appendix-a", "appendix-b"]) {
+    assert.doesNotMatch(html, new RegExp(`href="\\.?/?${extra}/"`), `Unimplemented ${extra} must not be a link`);
+  }
+
+  // Every local href/src resolves on disk
+  for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    const href = match[1];
+    if (/^(https?:|mailto:|javascript:|#)/.test(href)) continue;
+    assert.ok(existsSync(resolve(fpRoot, "en/faithful-for-life", href)), `Unresolved local path: ${href}`);
+  }
+
+  // Publication acknowledgments present and ISBN placeholder omitted
+  assert.ok(html.includes("Copyright &copy; 2026 By International Christian Churches"));
+  assert.ok(html.includes("chris.adams@usd21.org"));
+  assert.doesNotMatch(html, /ISBN:\s*\?\?\?/);
+
+  // Footer links to both TOCs; comments.js is not loaded
+  const footer = html.slice(html.indexOf("<footer"));
+  assert.ok(footer.includes('href="../toc/"'));
+  assert.ok(footer.includes('href="./"'));
+  assert.doesNotMatch(html, /comments\.js/);
+});
+
+test("global.js resolves Scripture JSON and modal icon from the language root on production and GitHub Pages", async () => {
+  const source = read("en/_assets/js/global.js");
+
+  for (const env of [
+    {
+      host: "usd21.app",
+      origin: "https://usd21.app",
+      href: "https://usd21.app/fp/en/faithful-for-life/live-by-the-spirit/",
+      expectedBase: "https://usd21.app/fp/en/_assets",
+    },
+    {
+      host: "usd21developers.github.io",
+      origin: "https://usd21developers.github.io",
+      href: "https://usd21developers.github.io/first-principles-2025/fp/en/faithful-for-life/live-by-the-spirit/",
+      expectedBase: "https://usd21developers.github.io/first-principles-2025/fp/en/_assets",
+    },
+  ]) {
+    const fetched = [];
+    const modalTitle = createFakeElement("h1");
+    const modalBody = createFakeElement("div");
+    let modalShown = false;
+
+    const sandbox = {
+      window: {
+        location: { host: env.host, origin: env.origin, href: env.href },
+        addEventListener() {},
+        bootstrap: { Modal: class { show() { modalShown = true; } } },
+      },
+      bootstrap: { Modal: class { show() { modalShown = true; } } },
+      localStorage: createMemoryStorage(),
+      document: {
+        addEventListener() {},
+        getElementById: () => createFakeElement("div"),
+        querySelector: (sel) => {
+          if (sel === "html") return { getAttribute: () => "en", hasAttribute: () => true };
+          if (sel === "#scriptureModal .modal-title") return modalTitle;
+          if (sel === "#scriptureModal .modal-body") return modalBody;
+          return createFakeElement("div");
+        },
+      },
+      fetch: async (url) => {
+        fetched.push(url);
+        return {
+          ok: true,
+          json: async () => ({
+            display: "Romans 3:23",
+            version: "NIV",
+            book: "Romans",
+            chapter: 3,
+            verses: [[23, "for all have sinned and fall short of the glory of God,"]],
+          }),
+        };
+      },
+      URL,
+      console,
+    };
+
+    vm.runInNewContext(`${source}\nphrasesGlobal = { expand: "Expand" };`, sandbox);
+    sandbox.showLocalScripture("romans-3-23", "Romans 3:23", true);
+    await new Promise((r) => setImmediate(r));
+
+    assert.equal(fetched[0], `${env.expectedBase}/scriptures/en/romans-3-23.json`);
+    assert.ok(modalBody.innerHTML.includes(`src="${env.expectedBase}/img/icons/chevron-right.svg"`));
+    assert.equal(modalShown, true);
+  }
+});
+
+test("study-nav.js keeps First Principles unchanged and isolates Faithful For Life's 18-study sequence", () => {
+  const source = read("en/_assets/js/study-nav.js");
+
+  function runNav(pathname) {
+    const parent = createFakeElement("div");
+    const footer = createFakeElement("footer");
+    parent.appendChild(footer);
+    const sandbox = {
+      location: { pathname },
+      document: {
+        createElement: (tag) => createFakeElement(tag),
+        querySelector: () => footer,
+      },
+    };
+    vm.runInNewContext(source, sandbox);
+    return parent.children.length > 1 ? parent.children[0].innerHTML : null;
+  }
+
+  // First Principles study preserved
+  const fpNav = runNav("/fp/en/discipleship/");
+  assert.ok(fpNav.includes('href="../word/"'));
+  assert.ok(fpNav.includes('href="../toc/"'));
+  assert.ok(fpNav.includes('href="../kingdom/"'));
+
+  // FFL Study 1: no Prev, Home -> ../, Next -> study 2
+  const fflFirst = runNav("/fp/en/faithful-for-life/faithful-for-life/");
+  assert.ok(fflFirst.includes("study-nav__btn--placeholder"));
+  assert.ok(fflFirst.includes('href="../"'));
+  assert.ok(fflFirst.includes('href="../the-lord-is-my-shepherd/"'));
+
+  // FFL Study 18: Prev -> study 17, Home -> ../, no Next
+  const fflLast = runNav("/fp/en/faithful-for-life/hope-in-the-midst-of-grief/");
+  assert.ok(fflLast.includes('href="../complete-unity/"'));
+  assert.ok(fflLast.includes('href="../"'));
+  assert.ok(fflLast.includes("study-nav__btn--placeholder"));
+
+  // Foreword & Appendices excluded from numbered sequence
+  assert.equal(runNav("/fp/en/faithful-for-life/foreword/"), null);
+  assert.equal(runNav("/fp/en/faithful-for-life/appendix-a/"), null);
+  assert.equal(runNav("/fp/en/faithful-for-life/appendix-b/"), null);
+});
+
+test("journal.js isolates Faithful For Life keys under fp_journal_ffl_<slug> and shares fp_notes_general", () => {
+  const source = read("en/_assets/js/journal.js");
+
+  function runJournal(pathname, initialStorage) {
+    const storage = createMemoryStorage(initialStorage);
+    const byId = new Map();
+    const makeTracked = (tag) => {
+      const el = createFakeElement(tag);
+      const origSet = Object.getOwnPropertyDescriptor(el, "id");
+      Object.defineProperty(el, "id", {
+        get() { return this._id || ""; },
+        set(v) { this._id = v; byId.set(v, this); },
+      });
+      return el;
+    };
+    const body = makeTracked("body");
+    const sandbox = {
+      window: { location: { pathname } },
+      localStorage: storage,
+      document: {
+        readyState: "complete",
+        body,
+        title: "Test Study",
+        createElement: makeTracked,
+        getElementById: (id) => {
+          if (!byId.has(id)) {
+            const el = makeTracked("div");
+            el.id = id;
+          }
+          return byId.get(id);
+        },
+        querySelector: (sel) => {
+          if (sel === "header h1") return { innerText: "Test Study" };
+          return null;
+        },
+        addEventListener() {},
+      },
+      navigator: {},
+      setTimeout,
+      clearTimeout,
+      console,
+    };
+    vm.runInNewContext(source, sandbox);
+    return { storage, byId };
+  }
+
+  const seed = {
+    fp_journal_discipleship: JSON.stringify([{ id: "fp1", text: "Existing FP note", createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z" }]),
+    fp_notes_general: JSON.stringify([{ id: "g1", text: "Shared general note", createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z" }]),
+  };
+
+  // Boot on FFL study, open Journal tab, save an entry
+  const ffl = runJournal("/fp/en/faithful-for-life/faithful-for-life/", seed);
+  const tabCol = ffl.byId.get("journal-tab-col");
+  const jTab = tabCol.children[0];
+  const nTab = tabCol.children[1];
+  jTab.listeners.click[0]();
+  ffl.byId.get("journal-textarea").value = "FFL synthetic reflection";
+  ffl.byId.get("journal-save").listeners.click[0]();
+
+  const dump = ffl.storage._dump();
+  assert.ok(dump["fp_journal_ffl_faithful-for-life"]);
+  assert.ok(dump["fp_journal_ffl_faithful-for-life"].includes("FFL synthetic reflection"));
+  assert.equal(dump.fp_journal_discipleship, seed.fp_journal_discipleship, "FP journal untouched");
+  assert.equal(dump["fp_journal_faithful-for-life"], undefined, "un-namespaced key not written");
+
+  // Shared General Notes badge reflects existing fp_notes_general
+  assert.equal(nTab.children[0].textContent, 1);
+});
+
+test("toc-journal.js groups both series on Main TOC and filters to FFL-only on Faithful For Life TOC", () => {
+  const source = read("en/toc/toc-journal.js");
+
+  function runTocJournal(seriesAttr, storageData) {
+    const storage = createMemoryStorage(storageData);
+    const byId = new Map();
+    const makeTracked = (tag) => {
+      const el = createFakeElement(tag);
+      Object.defineProperty(el, "id", {
+        get() { return this._id || ""; },
+        set(v) { this._id = v; byId.set(v, this); },
+      });
+      return el;
+    };
+    const body = makeTracked("body");
+    if (seriesAttr) body.setAttribute("data-journal-series", seriesAttr);
+    const sandbox = {
+      localStorage: storage,
+      document: {
+        readyState: "complete",
+        body,
+        createElement: makeTracked,
+        getElementById: (id) => {
+          if (!byId.has(id)) {
+            const el = makeTracked("div");
+            el.id = id;
+          }
+          return byId.get(id);
+        },
+        addEventListener() {},
+      },
+      navigator: {},
+      setTimeout,
+      clearTimeout,
+      console,
+    };
+    vm.runInNewContext(source, sandbox);
+    const tabCol = byId.get("toc-tab-col");
+    const allTab = tabCol.children[tabCol.children.length - 1];
+    allTab.listeners.click[0]();
+    return { allView: byId.get("toc-panel-all"), tabCol };
+  }
+
+  const synthetic = {
+    fp_notes_general: JSON.stringify([{ id: "g1", text: "General note", createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z" }]),
+    fp_journal_discipleship: JSON.stringify([{ id: "fp1", text: "FP discipleship note", createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z" }]),
+    "fp_journal_ffl_live-by-the-spirit": JSON.stringify([{ id: "ffl1", text: "FFL Spirit note", createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z" }]),
+  };
+
+  // Main TOC shows General Notes + visually grouped First Principles & Faithful For Life
+  const mainToc = runTocJournal(null, synthetic);
+  const groupHeadings = mainToc.allView.children
+    .filter((c) => c.className === "toc-all-series-heading")
+    .map((c) => c.textContent);
+  assert.deepEqual(groupHeadings, ["First Principles", "Faithful For Life"]);
+
+  // FFL TOC shows ONLY Faithful For Life journals in the All Journals panel
+  const fflToc = runTocJournal("faithful-for-life", synthetic);
+  assert.equal(fflToc.allView.children.length, 1);
+  assert.equal(fflToc.allView.children[0].children[0].children[1].textContent, "Live By The Spirit");
+});
+
+test("language.js registers only implemented English FFL route and no non-English placeholders", () => {
+  const langSrc = read("_assets/js/language.js");
+  assert.equal(langSrc.split('"faithful-for-life"').length - 1, 1, "registered only in AVAILABLE_ROUTES.en");
+  assert.doesNotMatch(langSrc, /"faithful-for-life\//, "no unimplemented nested routes registered yet");
+  for (const locale of ["es", "fr", "pt", "pt-eu", "zh"]) {
+    assert.equal(existsSync(resolve(fpRoot, locale, "faithful-for-life")), false, locale);
+  }
+});
+
+test("Generated fp/sw.js precaches Faithful For Life TOC assets and excludes source PDF", () => {
+  const sw = read("sw.js");
+  for (const asset of [
+    "en/faithful-for-life/index.html",
+    "en/faithful-for-life/logic.js",
+    "en/faithful-for-life/style.css",
+    "en/faithful-for-life/i18n/en.json",
+    "en/faithful-for-life/i18n/en-decorations.json",
+    "en/faithful-for-life/img/cover.webp",
+  ]) {
+    assert.ok(sw.includes(`"url":"${asset}"`), `Missing from precache: ${asset}`);
+  }
+  assert.doesNotMatch(sw, /20261215-Export-Faithful/);
+});
