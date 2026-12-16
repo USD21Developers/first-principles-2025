@@ -44,12 +44,12 @@
   align-items: center;
   gap: 6px;
   padding: 5px 12px 5px 10px;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--fp-comment-legend-bg, rgba(250, 250, 248, 0.95));
   border: 1px solid rgba(250, 204, 21, 0.6);
   border-radius: 20px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, .14);
   font-size: 0.72rem;
-  color: #374151;
+  color: var(--fp-text-primary, #1c242b);
   pointer-events: none;
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -84,7 +84,9 @@
   left: 0;
   right: 0;
   z-index: 1049;
-  background: #ffffff;
+  background: var(--fp-bg-surface, #fafaf8);
+  color: var(--fp-text-primary, #1c242b);
+  border: 1px solid var(--fp-border, #cbd5e1);
   border-radius: 20px 20px 0 0;
   box-shadow: 0 -4px 32px rgba(0, 0, 0, .20);
   display: flex;
@@ -110,7 +112,7 @@
 #fp-comment-handle span {
   width: 40px;
   height: 4px;
-  background: #d1d5db;
+  background: var(--fp-border, #cbd5e1);
   border-radius: 2px;
   display: block;
 }
@@ -122,7 +124,7 @@
   justify-content: space-between;
   padding: 2px 16px 12px;
   flex-shrink: 0;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--fp-border, #cbd5e1);
 }
 
 .fp-comment-header-left {
@@ -136,7 +138,7 @@
 #fp-comment-heading {
   font-weight: 700;
   font-size: 1.05rem;
-  color: #111827;
+  color: var(--fp-text-heading, #111820);
 }
 
 #fp-comment-close {
@@ -144,22 +146,22 @@
   border: none;
   font-size: 1.65rem;
   line-height: 1;
-  color: #6b7280;
+  color: var(--fp-text-secondary, #475467);
   cursor: pointer;
   padding: 0 4px;
   flex-shrink: 0;
 }
 
-#fp-comment-close:hover { color: #111827; }
+#fp-comment-close:hover { color: var(--fp-text-heading, #111820); }
 
 /* ── Context (quoted study text) ─────────────────────────── */
 #fp-comment-context {
   padding: 8px 16px 10px;
   font-size: 0.8rem;
-  color: #6b7280;
+  color: var(--fp-text-secondary, #475467);
   font-style: italic;
   line-height: 1.45;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--fp-border-subtle, #e5e7eb);
   flex-shrink: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -194,34 +196,34 @@
   flex: 1;
   width: 100%;
   min-height: 120px;
-  border: 1.5px solid #e5e7eb;
+  border: 1.5px solid var(--fp-border, #cbd5e1);
   border-radius: 10px;
   padding: 11px 13px;
   font-size: 0.95rem;
   line-height: 1.6;
-  color: #1f2937;
+  color: var(--fp-text-primary, #1c242b);
   resize: none;
   outline: none;
   font-family: inherit;
-  background: #fffef5;
+  background: var(--fp-comment-input-bg, #fffef5);
   box-sizing: border-box;
 }
 
 #fp-comment-ta:focus {
   border-color: #d97706;
-  background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(217, 119, 6, .13);
+  background: var(--fp-input-focus-bg, #ffffff);
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, .20);
 }
 
 #fp-comment-ta:disabled {
-  background: #f3f4f6;
-  color: #9ca3af;
+  background: var(--fp-bg-surface-alt, #f3f5f7);
+  color: var(--fp-text-secondary, #475467);
   cursor: not-allowed;
 }
 
 #fp-comment-wc {
   font-size: 0.72rem;
-  color: #9ca3af;
+  color: var(--fp-text-secondary, #475467);
   text-align: right;
   min-height: 1em;
   margin-top: 2px;
@@ -235,7 +237,7 @@
   padding: 8px 16px;
   padding-bottom: max(14px, env(safe-area-inset-bottom, 14px));
   flex-shrink: 0;
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid var(--fp-border-subtle, #e5e7eb);
   gap: 8px;
 }
 
@@ -254,7 +256,7 @@
 
 #fp-comment-status {
   font-size: 0.78rem;
-  color: #059669;
+  color: var(--fp-accent-success, #14533f);
   font-weight: 500;
   min-width: 60px;
   white-space: nowrap;
@@ -266,9 +268,9 @@
   border-radius: 8px;
   font-size: 0.84rem;
   font-weight: 500;
-  border: 1px solid #e5e7eb;
-  background: #f9fafb;
-  color: #374151;
+  border: 1px solid var(--fp-border, #cbd5e1);
+  background: var(--fp-btn-bg, #f3f5f7);
+  color: var(--fp-text-primary, #1c242b);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
   font-family: inherit;
@@ -276,7 +278,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.fp-btn:hover { background: #e5e7eb; }
+.fp-btn:hover { background: var(--fp-btn-hover-bg, #e2e8f0); }
 
 .fp-btn-primary {
   background: #d97706;
@@ -287,12 +289,12 @@
 .fp-btn-primary:hover { background: #b45309; border-color: #b45309; }
 
 .fp-btn-danger {
-  color: #dc2626;
-  border-color: #fecaca;
-  background: #fff5f5;
+  color: var(--fp-accent-danger, #a61b1b);
+  border-color: var(--fp-btn-danger-border, #fecaca);
+  background: var(--fp-btn-danger-bg, #fff5f5);
 }
 
-.fp-btn-danger:hover { background: #fee2e2; }
+.fp-btn-danger:hover { background: var(--fp-btn-danger-hover, #fee2e2); }
 
 /* ============================================================
    Desktop: floating panel, bottom-right (offset from journal)

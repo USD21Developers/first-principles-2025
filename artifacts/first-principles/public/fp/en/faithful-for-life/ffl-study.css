@@ -1,6 +1,7 @@
 /* ============================================================
    Faithful For Life — Reusable Study Stylesheet
    Shared across all /fp/en/faithful-for-life/<study-slug>/ pages
+   Uses centralized semantic tokens from /fp/_assets/css/theme.css
    ============================================================ */
 
 html {
@@ -8,13 +9,14 @@ html {
 }
 
 body {
-  background-color: #555;
+  background-color: var(--fp-bg-page, #555555);
+  color: var(--fp-text-primary, #1c242b);
   margin: 0;
   padding: 0;
 }
 
 .master-container {
-  background-color: #f4f4f4;
+  background-color: var(--fp-bg-container, #f2f1ed);
   margin: auto;
   width: 100%;
 }
@@ -52,11 +54,11 @@ header.ffl-study-header div.col-12 h1 {
 .ffl-study-article {
   max-width: 820px;
   margin: 0 auto;
-  background-color: #ffffff;
-  border: 1px solid #d1d5db;
+  background-color: var(--fp-bg-surface, #fafaf8);
+  border: 1px solid var(--fp-border, #cbd5e1);
   border-radius: 0.5rem;
   padding: 1.5rem 1.25rem;
-  color: #1f2937;
+  color: var(--fp-text-primary, #1c242b);
   line-height: 1.65;
 }
 
@@ -65,12 +67,12 @@ header.ffl-study-header div.col-12 h1 {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #4b5563;
+  color: var(--fp-text-secondary, #475467);
   margin-bottom: 1rem;
 }
 
 .ffl-series-breadcrumb a {
-  color: #1a5f4a;
+  color: var(--fp-link, #14533f);
   text-decoration: none;
 }
 
@@ -82,8 +84,8 @@ header.ffl-study-header div.col-12 h1 {
 .ffl-epigraph {
   margin: 0 0 1.25rem;
   padding: 0.9rem 1.1rem;
-  background-color: #f6f9f7;
-  border-left: 4px solid #1a5f4a;
+  background-color: var(--fp-bg-quote, #f1f6f3);
+  border-left: 4px solid var(--fp-border-quote, #14533f);
   border-radius: 0 0.35rem 0.35rem 0;
 }
 
@@ -99,8 +101,8 @@ header.ffl-study-header div.col-12 h1 {
 .ffl-purpose {
   margin: 0 0 1.75rem;
   padding: 0.85rem 1rem;
-  background-color: #f8f9fa;
-  border: 1px solid #e5e7eb;
+  background-color: var(--fp-bg-callout, #f3f6f5);
+  border: 1px solid var(--fp-border, #cbd5e1);
   border-radius: 0.35rem;
   font-size: 0.96rem;
 }
@@ -112,7 +114,7 @@ header.ffl-study-header div.col-12 h1 {
 .ffl-section h2 {
   font-size: 1.12rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--fp-text-heading, #111820);
   margin: 0 0 0.65rem;
   display: flex;
   align-items: baseline;
@@ -121,7 +123,7 @@ header.ffl-study-header div.col-12 h1 {
 }
 
 .ffl-section-num {
-  color: #1a5f4a;
+  color: var(--fp-link, #14533f);
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
@@ -152,7 +154,7 @@ header.ffl-study-header div.col-12 h1 {
 
 .ffl-point-letter {
   font-weight: 700;
-  color: #111827;
+  color: var(--fp-text-heading, #111820);
 }
 
 .ffl-point-text {
@@ -163,8 +165,8 @@ header.ffl-study-header div.col-12 h1 {
   margin-top: 1.5rem;
   padding: 1rem 1.15rem;
   border-radius: 0.4rem;
-  border: 1px solid #d1d5db;
-  background-color: #f8faf9;
+  border: 1px solid var(--fp-border, #cbd5e1);
+  background-color: var(--fp-bg-callout, #f3f6f5);
   font-size: 0.95rem;
 }
 
@@ -173,8 +175,8 @@ header.ffl-study-header div.col-12 h1 {
 }
 
 .ffl-callout--challenge {
-  background-color: #fdfaf3;
-  border-color: #e5d5a7;
+  background-color: var(--fp-bg-challenge, #fbf6e9);
+  border-color: var(--fp-border-challenge, #d4be7a);
 }
 
 /* Foreword poetic epigraph and author signature */
@@ -182,8 +184,8 @@ header.ffl-study-header div.col-12 h1 {
   text-align: center;
   margin: 0 0 1.75rem;
   padding: 1.15rem 1.25rem;
-  background-color: #f6f9f7;
-  border-left: 4px solid #1a5f4a;
+  background-color: var(--fp-bg-quote, #f1f6f3);
+  border-left: 4px solid var(--fp-border-quote, #14533f);
   border-radius: 0 0.35rem 0.35rem 0;
 }
 
@@ -221,8 +223,8 @@ header.ffl-study-header div.col-12 h1 {
 .ffl-conclusion {
   margin: 1.5rem 0 0;
   padding: 0.95rem 1.1rem;
-  background-color: #f6f9f7;
-  border-left: 4px solid #1a5f4a;
+  background-color: var(--fp-bg-quote, #f1f6f3);
+  border-left: 4px solid var(--fp-border-quote, #14533f);
   border-radius: 0 0.35rem 0.35rem 0;
   font-size: 0.95rem;
 }
@@ -234,16 +236,16 @@ header.ffl-study-header div.col-12 h1 {
 .ffl-footnote {
   margin-top: 1.5rem;
   padding-top: 0.9rem;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--fp-border, #cbd5e1);
   font-size: 0.85rem;
-  color: #374151;
+  color: var(--fp-text-secondary, #475467);
 }
 
 .ffl-footnote p {
   margin: 0;
 }
 
-/* Nested hollow-circle sub-bullets (e.g. Study 3 Section 2C & 2D) */
+/* Nested hollow-circle and square sub-bullets */
 .ffl-subbullets {
   list-style-type: circle;
   margin: 0.45rem 0 0.5rem;
@@ -267,8 +269,8 @@ header.ffl-study-header div.col-12 h1 {
 .ffl-section-quotes {
   margin: 0.5rem 0 0.85rem;
   padding: 0.65rem 0.95rem;
-  background-color: #f6f9f7;
-  border-left: 3px solid #1a5f4a;
+  background-color: var(--fp-bg-quote, #f1f6f3);
+  border-left: 3px solid var(--fp-border-quote, #14533f);
   border-radius: 0 0.3rem 0.3rem 0;
   font-size: 0.93rem;
 }
@@ -296,7 +298,7 @@ header.ffl-study-header div.col-12 h1 {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   margin: 1rem 0 1.25rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--fp-border, #cbd5e1);
   border-radius: 0.35rem;
 }
 
@@ -314,23 +316,19 @@ header.ffl-study-header div.col-12 h1 {
   font-weight: 700;
   font-size: 0.98rem;
   text-align: center;
-  color: #111827;
-  background-color: #f1f5f9;
-  border-bottom: 1px solid #cbd5e1;
+  color: var(--fp-text-heading, #111820);
+  background-color: var(--fp-bg-surface-alt, #f3f5f7);
+  border-bottom: 1px solid var(--fp-border, #cbd5e1);
 }
 
 .ffl-budget-table th,
 .ffl-budget-table td {
   padding: 0.42rem 0.65rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--fp-border, #cbd5e1);
   vertical-align: middle;
 }
 
-.ffl-budget-table .ffl-num {
-  text-align: right;
-  white-space: nowrap;
-}
-
+.ffl-budget-table .ffl-num,
 .ffl-budget-table .ffl-pct {
   text-align: right;
   white-space: nowrap;
@@ -339,32 +337,30 @@ header.ffl-study-header div.col-12 h1 {
 .ffl-budget-table .ffl-row-section th {
   font-weight: 700;
   text-decoration: underline;
-  background-color: #f8fafc;
+  background-color: var(--fp-bg-surface-alt, #f3f5f7);
+  color: var(--fp-text-heading, #111820);
 }
 
 .ffl-budget-table .ffl-row-expenses th {
-  color: #b91c1c;
+  color: var(--fp-accent-danger, #a61b1b);
 }
 
 .ffl-budget-table .ffl-row-category th,
-.ffl-budget-table .ffl-row-category td {
-  font-weight: 700;
-  background-color: #f8fafc;
-}
-
+.ffl-budget-table .ffl-row-category td,
 .ffl-budget-table .ffl-row-total th,
 .ffl-budget-table .ffl-row-total td {
   font-weight: 700;
-  background-color: #f1f5f9;
+  background-color: var(--fp-bg-surface-alt, #f3f5f7);
+  color: var(--fp-text-heading, #111820);
 }
 
 .ffl-budget-table .ffl-row-credit th {
-  color: #1d4ed8;
+  color: var(--fp-accent-info, #1d4ed8);
   font-weight: 700;
 }
 
 .ffl-budget-table .ffl-row-asset th {
-  color: #15803d;
+  color: var(--fp-accent-success, #14533f);
   font-weight: 700;
 }
 
@@ -372,7 +368,7 @@ header.ffl-study-header div.col-12 h1 {
 .ffl-appendix-return {
   margin-top: 1.75rem;
   padding-top: 1rem;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--fp-border, #cbd5e1);
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem 1.25rem;
@@ -380,10 +376,15 @@ header.ffl-study-header div.col-12 h1 {
 }
 
 .ffl-appendix-return a {
-  color: #1a5f4a;
+  color: var(--fp-link, #14533f);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.18em;
+}
+
+.ffl-appendix-return a:hover,
+.ffl-appendix-return a:focus-visible {
+  color: var(--fp-link-hover, #0d3b2c);
 }
 
 /* Numbered Faith Challenges list */
@@ -407,7 +408,7 @@ header.ffl-study-header div.col-12 h1 {
 
 /* External Bible Gateway Scripture links (Option D) */
 a.scriptureLink--external {
-  color: #1a5f4a;
+  color: var(--fp-link, #14533f);
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.18em;
@@ -421,15 +422,15 @@ a.scriptureLink--external::after {
   margin-left: 0.22em;
   vertical-align: -0.04em;
   background-color: currentColor;
-  opacity: 0.75;
+  opacity: 0.78;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z'/%3E%3Cpath d='M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0v-5z'/%3E%3C/svg%3E") no-repeat center / contain;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z'/%3E%3Cpath d='M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0v-5z'/%3E%3C/svg%3E") no-repeat center / contain;
 }
 
 a.scriptureLink--external:hover,
 a.scriptureLink--external:focus-visible {
-  color: #114334;
-  outline: 2px solid #1a5f4a;
+  color: var(--fp-link-hover, #0d3b2c);
+  outline: 2px solid var(--fp-focus, #14533f);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -437,7 +438,7 @@ a.scriptureLink--external:focus-visible {
 /* Visually distinguish unavailable/unsupported edition references */
 .scriptureLink--unavailable,
 .scriptureLink[data-scripture-offline="false"]:not(a) {
-  color: #4b5563;
+  color: var(--fp-text-unavailable, #475467);
   text-decoration: underline dotted;
   text-underline-offset: 0.18em;
   cursor: pointer;
@@ -445,8 +446,8 @@ a.scriptureLink--external:focus-visible {
 
 .scriptureLink--unavailable:hover,
 .scriptureLink--unavailable:focus-visible {
-  color: #1f2937;
-  outline: 2px solid #4b5563;
+  color: var(--fp-text-heading, #111820);
+  outline: 2px solid var(--fp-focus, #14533f);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -464,113 +465,5 @@ a.scriptureLink--external:focus-visible {
 @media (min-width: 992px) {
   header.ffl-study-header {
     min-height: 22vh;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  body {
-    background-color: #11161b;
-  }
-
-  .master-container {
-    background-color: #161c22;
-  }
-
-  .ffl-study-article {
-    background-color: #1e262e;
-    border-color: #334155;
-    color: #e5e7eb;
-  }
-
-  .ffl-series-breadcrumb {
-    color: #9ca3af;
-  }
-
-  .ffl-series-breadcrumb a,
-  .ffl-section-num,
-  a.scriptureLink--external {
-    color: #6ee7b7;
-  }
-
-  a.scriptureLink--external:hover,
-  a.scriptureLink--external:focus-visible {
-    color: #a7f3d0;
-    outline-color: #6ee7b7;
-  }
-
-  .scriptureLink--unavailable,
-  .scriptureLink[data-scripture-offline="false"]:not(a) {
-    color: #cbd5e1;
-  }
-
-  .scriptureLink--unavailable:hover,
-  .scriptureLink--unavailable:focus-visible {
-    color: #f8fafc;
-    outline-color: #cbd5e1;
-  }
-
-  .ffl-section h2,
-  .ffl-point-letter {
-    color: #f9fafb;
-  }
-
-  .ffl-epigraph,
-  .ffl-foreword-poem,
-  .ffl-conclusion,
-  .ffl-section-quotes {
-    background-color: #182a23;
-    border-left-color: #34d399;
-  }
-
-  .ffl-table-wrap,
-  .ffl-budget-table th,
-  .ffl-budget-table td {
-    border-color: #3b4b5c;
-  }
-
-  .ffl-budget-table caption,
-  .ffl-budget-table .ffl-row-section th,
-  .ffl-budget-table .ffl-row-category th,
-  .ffl-budget-table .ffl-row-category td,
-  .ffl-budget-table .ffl-row-total th,
-  .ffl-budget-table .ffl-row-total td {
-    background-color: #24303a;
-    color: #f9fafb;
-  }
-
-  .ffl-budget-table .ffl-row-expenses th {
-    color: #fca5a5;
-  }
-
-  .ffl-budget-table .ffl-row-credit th {
-    color: #93c5fd;
-  }
-
-  .ffl-budget-table .ffl-row-asset th {
-    color: #86efac;
-  }
-
-  .ffl-appendix-return {
-    border-top-color: #334155;
-  }
-
-  .ffl-appendix-return a {
-    color: #6ee7b7;
-  }
-
-  .ffl-purpose,
-  .ffl-callout {
-    background-color: #24303a;
-    border-color: #3b4b5c;
-  }
-
-  .ffl-callout--challenge {
-    background-color: #2c281e;
-    border-color: #7c6532;
-  }
-
-  .ffl-footnote {
-    border-top-color: #334155;
-    color: #cbd5e1;
   }
 }

@@ -1,3 +1,31 @@
+/* Shared OS theme initializer — must stay identical across all 6 locales */
+(() => {
+  if (window.__fpThemeInitialized) return;
+  window.__fpThemeInitialized = true;
+  const root = document.documentElement;
+  const mq = typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-color-scheme: dark)")
+    : null;
+  const updateMeta = (dark) => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", dark ? "#0e1217" : "#555555");
+  };
+  const apply = (dark) => {
+    root.setAttribute("data-bs-theme", dark ? "dark" : "light");
+    if (document.querySelector('meta[name="theme-color"]')) {
+      updateMeta(dark);
+    } else {
+      document.addEventListener("DOMContentLoaded", () => updateMeta(root.getAttribute("data-bs-theme") === "dark"), { once: true });
+    }
+  };
+  apply(Boolean(mq && mq.matches));
+  if (mq) {
+    const onChange = (e) => apply(Boolean(e.matches));
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", onChange);
+    else if (typeof mq.addListener === "function") mq.addListener(onChange);
+  }
+})();
+
 (() => {
   const languageScript = document.createElement("script");
   languageScript.src = "/fp/_assets/js/language.js";

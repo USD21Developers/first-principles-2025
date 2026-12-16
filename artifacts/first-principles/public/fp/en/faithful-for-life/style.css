@@ -3,13 +3,14 @@ html {
 }
 
 body {
-  background-color: #555;
+  background-color: var(--fp-bg-page, #555555);
+  color: var(--fp-text-primary, #1c242b);
   margin: 0;
   padding: 0;
 }
 
 .master-container {
-  background-color: #f4f4f4;
+  background-color: var(--fp-bg-container, #f2f1ed);
   margin: auto;
   width: 100%;
 }
@@ -54,8 +55,8 @@ header.ffl-header div.col-12 h1 {
   align-items: center;
   gap: 1.25rem;
   padding: 1.25rem;
-  background: #ffffff;
-  border: 1px solid #d1d5db;
+  background: var(--fp-bg-surface, #fafaf8);
+  border: 1px solid var(--fp-border, #cbd5e1);
   border-radius: 0.5rem;
   text-align: center;
 }
@@ -78,27 +79,27 @@ header.ffl-header div.col-12 h1 {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #555;
+  color: var(--fp-text-secondary, #475467);
   margin-bottom: 0.35rem;
 }
 
 .ffl-series-title {
   font-size: clamp(1.4rem, 3.2vw, 2rem);
   font-weight: 800;
-  color: #111827;
+  color: var(--fp-text-heading, #111820);
   margin-bottom: 0.2rem;
 }
 
 .ffl-series-subtitle {
   font-size: 1rem;
   font-weight: 600;
-  color: #1a5f4a;
+  color: var(--fp-link, #14533f);
   margin-bottom: 0.5rem;
 }
 
 .ffl-series-count {
   font-size: 0.8rem;
-  color: #4b5563;
+  color: var(--fp-text-secondary, #475467);
   margin-bottom: 0;
 }
 
@@ -107,19 +108,19 @@ header.ffl-header div.col-12 h1 {
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: #555;
+  color: var(--fp-text-secondary, #475467);
   margin-bottom: 0.4rem;
   margin-top: 0.75rem;
   padding-left: 0.25rem;
 }
 
 .ffl-toc-item--upcoming {
-  background-color: #f8f9fa;
+  background-color: var(--fp-bg-surface-alt, #f3f5f7);
   cursor: default;
 }
 
 .ffl-study-num {
-  color: #1a5f4a;
+  color: var(--fp-link, #14533f);
   font-weight: 700;
   margin-right: 0.25rem;
   font-variant-numeric: tabular-nums;
@@ -131,20 +132,20 @@ header.ffl-header div.col-12 h1 {
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #4b5563;
-  background-color: #e5e7eb;
+  color: var(--fp-text-secondary, #475467);
+  background-color: var(--fp-btn-bg, #f3f5f7);
   border-radius: 999px;
   padding: 0.2rem 0.55rem;
 }
 
 .ffl-acknowledgments {
-  border-top: 1px solid #d1d5db;
+  border-top: 1px solid var(--fp-border, #cbd5e1);
 }
 
 .ffl-ack-card {
   font-size: 0.78rem;
   line-height: 1.6;
-  color: #374151;
+  color: var(--fp-text-secondary, #475467);
 }
 
 @media (min-width: 640px) {
