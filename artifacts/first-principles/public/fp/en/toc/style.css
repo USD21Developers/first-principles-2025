@@ -25,14 +25,14 @@ body {
 }
 
 .container {
-  background-color: var(--fp-bg-toc-card, rgba(250, 250, 248, 0.92));
+  background-color: #f6f5f1;
   height: unset;
 }
 
 main {
   margin: auto;
   max-width: 1248px;
-  opacity: 1;
+  opacity: 0.8;
   width: 100%;
 }
 

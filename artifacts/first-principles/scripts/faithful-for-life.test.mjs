@@ -885,7 +885,6 @@ test("Additional Studies en-decorations.json exists and parses as an empty array
 test("Generated fp/sw.js precaches shared scripture-config.js, TOC, Foreword, Studies 1–18, Appendices A & B, and decorations assets and excludes source PDF", () => {
   const sw = read("sw.js");
   for (const asset of [
-    "_assets/css/theme.css",
     "_assets/js/scripture-config.js",
     "en/additional-studies/i18n/en-decorations.json",
     "en/faithful-for-life/index.html",
@@ -922,127 +921,30 @@ test("Generated fp/sw.js precaches shared scripture-config.js, TOC, Foreword, St
   assert.doesNotMatch(sw, /20261215-Export-Faithful/);
 });
 
-test("Phase 3B centralized adaptive theme (Option D): tokens, WCAG contrast, cross-locale sync, FFL consolidation, TOC opacity, and OS initializer", () => {
-  const themeCss = read("_assets/css/theme.css");
-  assert.ok(themeCss.includes("--bs-body-bg-rgb: 28, 35, 43;"));
-  assert.ok(themeCss.includes("--bs-body-color-rgb: 230, 237, 243;"));
-  assert.ok(themeCss.includes("--bs-link-color-rgb: 110, 231, 183;"));
-  assert.ok(themeCss.includes(':root:not([data-bs-theme="light"])'));
-  assert.ok(themeCss.includes('img[src*="timeline-dots.svg"]'));
-  assert.ok(themeCss.includes('img[src*="head-body-diagram.svg"]'));
-  assert.ok(themeCss.includes(".study-figure img"));
+test("Option A consistent light mode: original visual appearance restored, no OS dark-mode switching, complementary FFL light theme", () => {
+  // Adaptive theme.css removed and absent from precache
+  assert.equal(existsSync(resolve(fpRoot, "_assets/css/theme.css")), false, "theme.css must be removed under Option A");
+  const sw = read("sw.js");
+  assert.doesNotMatch(sw, /_assets\/css\/theme\.css/, "sw.js must not precache removed theme.css");
 
-  // FFL no longer maintains an independent dark-mode media query
-  const fflCss = read("en/faithful-for-life/ffl-study.css");
-  assert.doesNotMatch(fflCss, /prefers-color-scheme/, "FFL study CSS consolidated onto shared theme tokens");
+  // Faithful For Life uses a complementary consistent light theme with no prefers-color-scheme: dark overrides
+  const fflStudyCss = read("en/faithful-for-life/ffl-study.css");
+  const fflTocCss = read("en/faithful-for-life/style.css");
+  assert.doesNotMatch(fflStudyCss, /prefers-color-scheme/, "ffl-study.css must not switch to dark mode on OS preference");
+  assert.doesNotMatch(fflTocCss, /prefers-color-scheme/, "FFL TOC style.css must not switch to dark mode on OS preference");
+  assert.doesNotMatch(fflStudyCss, /var\(--fp-/, "ffl-study.css must not reference removed --fp-* tokens");
+  assert.doesNotMatch(fflTocCss, /var\(--fp-/, "FFL TOC style.css must not reference removed --fp-* tokens");
+  assert.ok(fflStudyCss.includes("background-color: #fafaf8;"), "FFL study surface uses complementary light palette");
+  assert.ok(fflStudyCss.includes("color: #1c242b;"), "FFL study primary text uses high-contrast dark ink");
 
-  // All 6 locales import theme.css, remove TOC opacity: 0.8, and carry byte-for-byte identical OS theme bootstrap
+  // All 6 locales restore original global.css and pwa-install.js without OS theme switching or data-bs-theme toggles
   const locales = ["en", "es", "fr", "pt", "pt-eu", "zh"];
-  const bootstrapBlocks = [];
   for (const loc of locales) {
     const gcss = read(`${loc}/_assets/css/global.css`);
-    assert.ok(gcss.startsWith('@import url("/fp/_assets/css/theme.css");'), `${loc}/global.css must import theme.css`);
-
-    const tocCss = read(`${loc}/toc/style.css`);
-    assert.doesNotMatch(tocCss, /opacity:\s*0\.8/, `${loc}/toc/style.css must not dim foreground text with opacity: 0.8`);
+    assert.doesNotMatch(gcss, /theme\.css/, `${loc}/global.css must not import theme.css`);
 
     const pwaJs = read(`${loc}/_assets/js/pwa-install.js`);
-    const m = pwaJs.match(/\/\* Shared OS theme initializer[\s\S]*?\}\)\(\);/);
-    assert.ok(m, `${loc}/pwa-install.js must contain shared OS theme initializer`);
-    bootstrapBlocks.push(m[0]);
-  }
-  for (let i = 1; i < bootstrapBlocks.length; i++) {
-    assert.equal(bootstrapBlocks[i], bootstrapBlocks[0], `Theme initializer must be identical across all 6 locales (${locales[i]})`);
-  }
-
-  // Execute the shared initializer in VM to verify initial detection, live change, no-matchMedia fallback, and duplicate-listener guard
-  const runInit = ({ initialDark, hasMatchMedia = true, hasMeta = true }) => {
-    const attrs = {};
-    const metaAttrs = {};
-    const mqListeners = [];
-    const domListeners = [];
-    const mq = hasMatchMedia
-      ? {
-          matches: initialDark,
-          addEventListener(ev, fn) {
-            if (ev === "change") mqListeners.push(fn);
-          },
-        }
-      : null;
-    const metaEl = {
-      setAttribute(k, v) { metaAttrs[k] = v; },
-    };
-    const sandbox = {
-      window: {
-        matchMedia: hasMatchMedia ? () => mq : undefined,
-      },
-      document: {
-        documentElement: {
-          setAttribute(k, v) { attrs[k] = v; },
-          getAttribute(k) { return attrs[k]; },
-        },
-        querySelector(sel) {
-          return sel === 'meta[name="theme-color"]' && hasMeta ? metaEl : null;
-        },
-        addEventListener(ev, fn) { domListeners.push({ ev, fn }); },
-      },
-    };
-    vm.runInNewContext(bootstrapBlocks[0], sandbox);
-    // Re-running must be a no-op (no duplicate listener)
-    vm.runInNewContext(bootstrapBlocks[0], sandbox);
-    return { attrs, metaAttrs, mqListeners, domListeners };
-  };
-
-  const darkRun = runInit({ initialDark: true });
-  assert.equal(darkRun.attrs["data-bs-theme"], "dark");
-  assert.equal(darkRun.metaAttrs.content, "#0e1217");
-  assert.equal(darkRun.mqListeners.length, 1, "Single live change listener registered");
-  darkRun.mqListeners[0]({ matches: false });
-  assert.equal(darkRun.attrs["data-bs-theme"], "light");
-  assert.equal(darkRun.metaAttrs.content, "#555555");
-  darkRun.mqListeners[0]({ matches: true });
-  assert.equal(darkRun.attrs["data-bs-theme"], "dark");
-  assert.equal(darkRun.metaAttrs.content, "#0e1217");
-
-  const fallbackRun = runInit({ initialDark: true, hasMatchMedia: false });
-  assert.equal(fallbackRun.attrs["data-bs-theme"], "light", "Missing matchMedia falls back to light");
-
-  // Programmatic WCAG 2.2 contrast ratio verification directly from implemented theme.css tokens
-  const parseBlock = (blockText) => {
-    const map = {};
-    for (const m of blockText.matchAll(/(--fp-[a-z-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) {
-      map[m[1]] = m[2];
-    }
-    return map;
-  };
-  const lightBlock = themeCss.match(/:root\s*\{([\s\S]*?)\n\}/)[1];
-  const darkBlock = themeCss.match(/html\[data-bs-theme="dark"\]\s*\{([\s\S]*?)\n\}/)[1];
-  const L = parseBlock(lightBlock);
-  const D = parseBlock(darkBlock);
-
-  const lum = (hex) => {
-    const n = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-    const lin = n.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
-  };
-  const ratio = (a, b) => {
-    const la = lum(a), lb = lum(b);
-    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
-  };
-
-  for (const [name, T] of [["light", L], ["dark", D]]) {
-    assert.ok(ratio(T["--fp-text-primary"], T["--fp-bg-surface"]) >= 7.0, `${name} primary text >= 7:1`);
-    assert.ok(ratio(T["--fp-text-heading"], T["--fp-bg-surface"]) >= 7.0, `${name} heading >= 7:1`);
-    assert.ok(ratio(T["--fp-text-secondary"], T["--fp-bg-surface"]) >= 7.0, `${name} secondary text >= 7:1`);
-    assert.ok(ratio(T["--fp-link"], T["--fp-bg-surface"]) >= 7.0, `${name} link >= 7:1`);
-    assert.ok(ratio(T["--fp-text-primary"], T["--fp-bg-quote"]) >= 7.0, `${name} quote >= 7:1`);
-    assert.ok(ratio(T["--fp-text-primary"], T["--fp-bg-callout"]) >= 7.0, `${name} callout >= 7:1`);
-    assert.ok(ratio(T["--fp-text-primary"], T["--fp-bg-challenge"]) >= 7.0, `${name} challenge >= 7:1`);
-    assert.ok(ratio(T["--fp-accent-danger"], T["--fp-bg-surface-alt"]) >= 4.5, `${name} budget danger >= 4.5:1`);
-    assert.ok(ratio(T["--fp-accent-info"], T["--fp-bg-surface"]) >= 4.5, `${name} budget info >= 4.5:1`);
-    assert.ok(ratio(T["--fp-accent-success"], T["--fp-bg-surface"]) >= 4.5, `${name} budget success >= 4.5:1`);
-    assert.ok(ratio(T["--fp-border-strong"], T["--fp-bg-surface"]) >= 3.0, `${name} strong border >= 3:1`);
-    assert.ok(ratio(T["--fp-focus"], T["--fp-bg-surface"]) >= 3.0, `${name} focus ring >= 3:1`);
+    assert.doesNotMatch(pwaJs, /data-bs-theme|prefers-color-scheme|__fpThemeInitialized/, `${loc}/pwa-install.js must not perform OS theme switching`);
   }
 });
 
