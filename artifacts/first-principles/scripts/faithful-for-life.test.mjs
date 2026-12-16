@@ -118,17 +118,15 @@ test("Faithful For Life TOC preserves exact canonical titles, ordering, cover ar
     cursor = pos + label.length;
   }
 
-  // Foreword + Studies 1–14 are enabled; Studies 15–18 and Appendices remain non-interactive
+  // All 21 manuscript entries (Foreword + Studies 1–18 + Appendix A + Appendix B) are active; zero Coming Soon badges remain
   assert.match(html, /<a href="\.\/foreword\/"[^>]*data-ffl-slug="foreword"/);
-  for (const s of EXPECTED_FFL_STUDIES.slice(0, 14)) {
+  for (const s of EXPECTED_FFL_STUDIES) {
     assert.match(html, new RegExp(`<a href="\\./${s.slug}/"[^>]*data-ffl-slug="${s.slug}"`), `Implemented study ${s.slug} must be active`);
   }
-  for (const s of EXPECTED_FFL_STUDIES.slice(14)) {
-    assert.doesNotMatch(html, new RegExp(`href="\\.?/?${s.slug}/"`), `Unimplemented study ${s.slug} must not be a link`);
-  }
   for (const extra of ["appendix-a", "appendix-b"]) {
-    assert.doesNotMatch(html, new RegExp(`href="\\.?/?${extra}/"`), `Unimplemented ${extra} must not be a link`);
+    assert.match(html, new RegExp(`<a href="\\./${extra}/"[^>]*data-ffl-slug="${extra}"`), `Implemented ${extra} must be active`);
   }
+  assert.doesNotMatch(html, /Coming Soon/, "No Coming Soon badges remain once all 21 entries are active");
 
   // Every local href/src resolves on disk
   for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
@@ -259,9 +257,13 @@ test("study-nav.js keeps First Principles unchanged and isolates Faithful For Li
   assert.ok(fflTenth.includes('href="../worship-the-king/"'));
 
   const fflFourteenth = runNav("/fp/en/faithful-for-life/personal-finances-and-godly-responsibility-with-money/");
-  assert.equal((fflFourteenth.match(/study-nav__btn--placeholder/g) || []).length, 1);
   assert.ok(fflFourteenth.includes('href="../shepherding-gods-people/"'));
-  assert.ok(!fflFourteenth.includes('href="../two-are-better-than-one/"'));
+  assert.ok(fflFourteenth.includes('href="../two-are-better-than-one/"'));
+
+  const fflEighteenth = runNav("/fp/en/faithful-for-life/hope-in-the-midst-of-grief/");
+  assert.equal((fflEighteenth.match(/study-nav__btn--placeholder/g) || []).length, 1);
+  assert.ok(fflEighteenth.includes('href="../complete-unity/"'));
+  assert.ok(!fflEighteenth.includes('href="../appendix-a/"'));
 
   // Foreword & Appendices excluded from numbered sequence
   assert.equal(runNav("/fp/en/faithful-for-life/foreword/"), null);
@@ -420,6 +422,12 @@ test("language.js registers only implemented English FFL routes and no non-Engli
     "faithful-for-life/give-yourselves-fully",
     "faithful-for-life/shepherding-gods-people",
     "faithful-for-life/personal-finances-and-godly-responsibility-with-money",
+    "faithful-for-life/two-are-better-than-one",
+    "faithful-for-life/spiritual-parenting",
+    "faithful-for-life/complete-unity",
+    "faithful-for-life/hope-in-the-midst-of-grief",
+    "faithful-for-life/appendix-a",
+    "faithful-for-life/appendix-b",
   ];
   for (const r of implementedRoutes) {
     assert.equal(langSrc.split(`"${r}"`).length - 1, 1, `${r} registered only in AVAILABLE_ROUTES.en`);
@@ -749,18 +757,20 @@ test("Phase 2A Foreword and Studies 2–5 preserve verbatim manuscript fidelity,
   assert.ok(study10.includes('data-scripture-ref="2CO.5.14-6.2"'));
   assert.equal((study10.match(/class="ffl-callout ffl-reflection/g) || []).length, 5, "Study 10 has 5 per-section reflections");
 
-  // Phase 2C Studies 11–14 fidelity, contextual refs, whole-chapter range, and deferred Appendix A text
+  // Phase 2C Studies 11–14 fidelity, authorized editorial fixes, whole-chapter range, and Appendix A cross-links
   const study11 = read("en/faithful-for-life/worship-the-king/index.html");
   assert.ok(study11.includes("<em>shachah</em>"));
   assert.ok(study11.includes('data-scripture-ref="PSA.100.2" data-scripture-offline="false">V.2</span>'));
   assert.ok(study11.includes('data-scripture-ref="PSA.145.5" data-scripture-offline="false">v.5</span>'));
   assert.ok(study11.includes('data-scripture-ref="EPH.3.14" data-scripture-offline="false">v.14</span>'));
-  assert.ok(study11.includes("when come together as the body of Christ"), "Authorial wording preserved pending review");
+  assert.ok(study11.includes("when we come together as the body of Christ"), "Authorized 'we' insertion applied in Study 11 Faith Challenge");
+  assert.doesNotMatch(study11, /when come together/, "Original missing pronoun fixed in Study 11");
 
   const study12 = read("en/faithful-for-life/give-yourselves-fully/index.html");
   assert.ok(study12.includes('data-scripture-ref="1CO.9.16-19;15.58"'));
   assert.ok(study12.includes('data-scripture-ref="2CO.6.4-10;11.21-28"'));
-  assert.ok(study12.includes("school&hellip;)."), "Authorial parenthesis preserved pending review");
+  assert.ok(study12.includes("school&hellip;."), "Authorized unmatched parenthesis removed in Study 12 5B");
+  assert.doesNotMatch(study12, /school&hellip;\)\./, "Unmatched closing parenthesis removed in Study 12 5B");
 
   const study13 = read("en/faithful-for-life/shepherding-gods-people/index.html");
   assert.ok(study13.includes('data-scripture-ref="1SA.18-20" data-scripture-offline="false">1 Samuel 18-20</span>'));
@@ -769,12 +779,42 @@ test("Phase 2A Foreword and Studies 2–5 preserve verbatim manuscript fidelity,
   assert.ok(study13.includes("Shepherds&rsquo; Reflection:"));
 
   const study14 = read("en/faithful-for-life/personal-finances-and-godly-responsibility-with-money/index.html");
-  assert.ok(study14.includes("(see appendix)."), "Deferred Appendix A reference preserved without broken link");
-  assert.ok(study14.includes("(See Appendix A for an example of a personal budget.)"), "Deferred Appendix A note preserved without broken link");
-  assert.doesNotMatch(study14, /href="[^"]*appendix-a/, "No broken link to unimplemented Appendix A");
+  assert.ok(study14.includes("and urges God&rsquo;s people to use it wisely."), "Authorized urge -> urges correction applied in Study 14 8B");
+  assert.doesNotMatch(study14, /and urge God&rsquo;s people/, "Original urge replaced in Study 14 8B");
+  assert.ok(study14.includes('(see <a href="../appendix-a/">appendix</a>).'), "Study 14 Reflection links to Appendix A");
+  assert.ok(study14.includes('(See <a href="../appendix-a/">Appendix A</a> for an example of a personal budget.)'), "Study 14 Faith Challenge links to Appendix A");
   assert.ok(study14.includes("<em>ekklesia</em>"));
 
-  // Every local href/src resolves on disk across all 14 imported pages & zero legacy data-scripture attributes
+  // Phase 2D Studies 15–18 and Appendices A & B fidelity
+  const study15 = read("en/faithful-for-life/two-are-better-than-one/index.html");
+  assert.ok(study15.includes('data-scripture-ref="1CO.13.4-8" data-scripture-offline="false">1 Corinthians 13:4-8a</span>'));
+  assert.ok(study15.includes('data-scripture-ref="1CO.14.1" data-scripture-version="RSV" data-scripture-offline="false">14:1 RSV</span>'));
+
+  const study16 = read("en/faithful-for-life/spiritual-parenting/index.html");
+  assert.ok(study16.includes("ffl-subbullets--square"));
+  assert.ok(study16.includes("Spiritual Challenge:"));
+
+  const study17 = read("en/faithful-for-life/complete-unity/index.html");
+  assert.ok(study17.includes('data-scripture-ref="ROM.8.14-16"'));
+  assert.ok(study17.includes('data-scripture-ref="1CO.12.12-13"'));
+
+  const study18 = read("en/faithful-for-life/hope-in-the-midst-of-grief/index.html");
+  assert.ok(study18.includes('data-scripture-ref="ECC.3.1,4" data-scripture-version="KJV" data-scripture-offline="false">Ecclesiastes 3:1, 4 KJV</span>'));
+  assert.ok(study18.includes('(See <a href="../appendix-b/">Appendix B</a> for additional information on the stages of grief.)'));
+
+  const appA = read("en/faithful-for-life/appendix-a/index.html");
+  assert.ok(appA.includes("EXAMPLE Financial Budget"));
+  assert.ok(appA.includes("$ 5,059") && appA.includes("$ 41") && appA.includes("Gross Income $6,000"));
+  assert.doesNotMatch(appA, /journal\.js/, "Appendix A excluded from study journals");
+  assert.doesNotMatch(appA, /study-nav\.js/, "Appendix A excluded from numbered study nav");
+
+  const appB = read("en/faithful-for-life/appendix-b/index.html");
+  assert.ok(appB.includes('data-scripture-ref="PSA.30.5" data-scripture-offline="false">Psalm 30:5</span>'));
+  assert.ok(appB.includes("Elisabeth Kubler-Ross"));
+  assert.doesNotMatch(appB, /journal\.js/, "Appendix B excluded from study journals");
+  assert.doesNotMatch(appB, /study-nav\.js/, "Appendix B excluded from numbered study nav");
+
+  // Every local href/src resolves on disk across all 20 imported pages (+ pilot = 21) & zero legacy data-scripture attributes
   for (const slug of [
     "foreword",
     "the-lord-is-my-shepherd",
@@ -790,6 +830,12 @@ test("Phase 2A Foreword and Studies 2–5 preserve verbatim manuscript fidelity,
     "give-yourselves-fully",
     "shepherding-gods-people",
     "personal-finances-and-godly-responsibility-with-money",
+    "two-are-better-than-one",
+    "spiritual-parenting",
+    "complete-unity",
+    "hope-in-the-midst-of-grief",
+    "appendix-a",
+    "appendix-b",
   ]) {
     const html = read(`en/faithful-for-life/${slug}/index.html`);
     assert.doesNotMatch(html, /\bdata-scripture="/, `${slug} uses canonical data-scripture-ref only`);
@@ -813,13 +859,14 @@ test("audit-scriptures.mjs reports canonical references cleanly with series filt
   assert.equal(report.summary.configuredExternal, report.summary.canonicalCount - 1);
   assert.equal(report.summary.unsupportedEdition, 1);
   assert.equal(report.summary.verifiedExternal, 0);
-  assert.ok(report.summary.canonicalCount >= 330);
+  assert.ok(report.summary.canonicalCount >= 400);
   const csv = formatCanonicalCsv(report);
   assert.ok(csv.includes('"JAS.1.12"'));
   assert.ok(csv.includes('"1JN.1"'));
   assert.ok(csv.includes('"JHN.14.31"'));
   assert.ok(csv.includes('"NIV-1984"'));
   assert.ok(csv.includes('"RSV"'));
+  assert.ok(csv.includes('"KJV"'));
   assert.ok(csv.includes('"1SA.18-20"'));
 });
 
@@ -828,7 +875,7 @@ test("Additional Studies en-decorations.json exists and parses as an empty array
   assert.deepEqual(JSON.parse(raw), []);
 });
 
-test("Generated fp/sw.js precaches shared scripture-config.js, TOC, Foreword, Studies 1–14, and decorations assets and excludes source PDF", () => {
+test("Generated fp/sw.js precaches shared scripture-config.js, TOC, Foreword, Studies 1–18, Appendices A & B, and decorations assets and excludes source PDF", () => {
   const sw = read("sw.js");
   for (const asset of [
     "_assets/js/scripture-config.js",
@@ -855,6 +902,12 @@ test("Generated fp/sw.js precaches shared scripture-config.js, TOC, Foreword, St
     "en/faithful-for-life/give-yourselves-fully/index.html",
     "en/faithful-for-life/shepherding-gods-people/index.html",
     "en/faithful-for-life/personal-finances-and-godly-responsibility-with-money/index.html",
+    "en/faithful-for-life/two-are-better-than-one/index.html",
+    "en/faithful-for-life/spiritual-parenting/index.html",
+    "en/faithful-for-life/complete-unity/index.html",
+    "en/faithful-for-life/hope-in-the-midst-of-grief/index.html",
+    "en/faithful-for-life/appendix-a/index.html",
+    "en/faithful-for-life/appendix-b/index.html",
   ]) {
     assert.ok(sw.includes(`"url":"${asset}"`), `Missing from precache: ${asset}`);
   }

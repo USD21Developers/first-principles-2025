@@ -254,8 +254,136 @@ header.ffl-study-header div.col-12 h1 {
   margin-bottom: 0.25rem;
 }
 
+.ffl-subbullets--square {
+  list-style-type: square;
+  margin: 0.35rem 0 0.35rem;
+  padding-left: 1.35rem;
+}
+
 .ffl-sublead {
   margin: 0.5rem 0 0.25rem;
+}
+
+.ffl-section-quotes {
+  margin: 0.5rem 0 0.85rem;
+  padding: 0.65rem 0.95rem;
+  background-color: #f6f9f7;
+  border-left: 3px solid #1a5f4a;
+  border-radius: 0 0.3rem 0.3rem 0;
+  font-size: 0.93rem;
+}
+
+.ffl-section-quotes p {
+  margin: 0 0 0.45rem;
+}
+
+.ffl-section-quotes p:last-child {
+  margin-bottom: 0;
+}
+
+.ffl-subblock {
+  margin-top: 0.95rem;
+  font-size: 0.94rem;
+}
+
+.ffl-subblock > p {
+  margin: 0 0 0.35rem;
+}
+
+/* Appendix A semantic budget table (horizontally scrollable on narrow viewports) */
+.ffl-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1rem 0 1.25rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.35rem;
+}
+
+.ffl-budget-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ffl-budget-table caption {
+  caption-side: top;
+  padding: 0.65rem 0.85rem;
+  font-weight: 700;
+  font-size: 0.98rem;
+  text-align: center;
+  color: #111827;
+  background-color: #f1f5f9;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.ffl-budget-table th,
+.ffl-budget-table td {
+  padding: 0.42rem 0.65rem;
+  border: 1px solid #d1d5db;
+  vertical-align: middle;
+}
+
+.ffl-budget-table .ffl-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ffl-budget-table .ffl-pct {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ffl-budget-table .ffl-row-section th {
+  font-weight: 700;
+  text-decoration: underline;
+  background-color: #f8fafc;
+}
+
+.ffl-budget-table .ffl-row-expenses th {
+  color: #b91c1c;
+}
+
+.ffl-budget-table .ffl-row-category th,
+.ffl-budget-table .ffl-row-category td {
+  font-weight: 700;
+  background-color: #f8fafc;
+}
+
+.ffl-budget-table .ffl-row-total th,
+.ffl-budget-table .ffl-row-total td {
+  font-weight: 700;
+  background-color: #f1f5f9;
+}
+
+.ffl-budget-table .ffl-row-credit th {
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+.ffl-budget-table .ffl-row-asset th {
+  color: #15803d;
+  font-weight: 700;
+}
+
+/* Separate interface-level return navigation on supplementary appendices */
+.ffl-appendix-return {
+  margin-top: 1.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  font-size: 0.9rem;
+}
+
+.ffl-appendix-return a {
+  color: #1a5f4a;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 /* Numbered Faith Challenges list */
@@ -388,9 +516,46 @@ a.scriptureLink--external:focus-visible {
 
   .ffl-epigraph,
   .ffl-foreword-poem,
-  .ffl-conclusion {
+  .ffl-conclusion,
+  .ffl-section-quotes {
     background-color: #182a23;
     border-left-color: #34d399;
+  }
+
+  .ffl-table-wrap,
+  .ffl-budget-table th,
+  .ffl-budget-table td {
+    border-color: #3b4b5c;
+  }
+
+  .ffl-budget-table caption,
+  .ffl-budget-table .ffl-row-section th,
+  .ffl-budget-table .ffl-row-category th,
+  .ffl-budget-table .ffl-row-category td,
+  .ffl-budget-table .ffl-row-total th,
+  .ffl-budget-table .ffl-row-total td {
+    background-color: #24303a;
+    color: #f9fafb;
+  }
+
+  .ffl-budget-table .ffl-row-expenses th {
+    color: #fca5a5;
+  }
+
+  .ffl-budget-table .ffl-row-credit th {
+    color: #93c5fd;
+  }
+
+  .ffl-budget-table .ffl-row-asset th {
+    color: #86efac;
+  }
+
+  .ffl-appendix-return {
+    border-top-color: #334155;
+  }
+
+  .ffl-appendix-return a {
+    color: #6ee7b7;
   }
 
   .ffl-purpose,
