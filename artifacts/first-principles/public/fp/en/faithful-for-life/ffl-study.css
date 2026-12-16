@@ -167,6 +167,105 @@ header.ffl-study-header div.col-12 h1 {
   border-color: #e5d5a7;
 }
 
+/* Foreword poetic epigraph and author signature */
+.ffl-foreword-poem {
+  text-align: center;
+  margin: 0 0 1.75rem;
+  padding: 1.15rem 1.25rem;
+  background-color: #f6f9f7;
+  border-left: 4px solid #1a5f4a;
+  border-radius: 0 0.35rem 0.35rem 0;
+}
+
+.ffl-foreword-poem p {
+  margin: 0 0 0.5rem;
+  font-size: 0.96rem;
+  line-height: 1.7;
+}
+
+.ffl-foreword-poem .ffl-foreword-citation {
+  margin: 0.65rem 0 0;
+  font-weight: 700;
+}
+
+.ffl-foreword-body p {
+  margin: 0 0 1.15rem;
+  font-size: 0.96rem;
+}
+
+.ffl-foreword-signature {
+  margin-top: 1.75rem;
+  font-size: 0.96rem;
+}
+
+.ffl-foreword-signature p {
+  margin: 0;
+}
+
+/* Introductory prose paragraph, conclusion block, and footnote */
+.ffl-intro {
+  margin: -0.75rem 0 1.75rem;
+  font-size: 0.96rem;
+}
+
+.ffl-conclusion {
+  margin: 1.5rem 0 0;
+  padding: 0.95rem 1.1rem;
+  background-color: #f6f9f7;
+  border-left: 4px solid #1a5f4a;
+  border-radius: 0 0.35rem 0.35rem 0;
+  font-size: 0.95rem;
+}
+
+.ffl-conclusion p {
+  margin: 0;
+}
+
+.ffl-footnote {
+  margin-top: 1.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid #e5e7eb;
+  font-size: 0.85rem;
+  color: #374151;
+}
+
+.ffl-footnote p {
+  margin: 0;
+}
+
+/* Nested hollow-circle sub-bullets (e.g. Study 3 Section 2C & 2D) */
+.ffl-subbullets {
+  list-style-type: circle;
+  margin: 0.45rem 0 0.5rem;
+  padding-left: 1.35rem;
+}
+
+.ffl-subbullets > li {
+  margin-bottom: 0.25rem;
+}
+
+.ffl-sublead {
+  margin: 0.5rem 0 0.25rem;
+}
+
+/* Numbered Faith Challenges list */
+.ffl-challenge-list {
+  margin: 0.55rem 0 0;
+  padding-left: 1.4rem;
+}
+
+.ffl-challenge-list > li {
+  margin-bottom: 0.35rem;
+}
+
+.ffl-challenge-list > li:last-child {
+  margin-bottom: 0;
+}
+
+.ffl-section h2 .ffl-section-heading-text {
+  min-width: 0;
+}
+
 /* External Bible Gateway Scripture links (Option D) */
 a.scriptureLink--external {
   color: #1a5f4a;
@@ -226,5 +325,76 @@ a.scriptureLink--external:focus-visible {
 @media (min-width: 992px) {
   header.ffl-study-header {
     height: 22vh;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: #11161b;
+  }
+
+  .master-container {
+    background-color: #161c22;
+  }
+
+  .ffl-study-article {
+    background-color: #1e262e;
+    border-color: #334155;
+    color: #e5e7eb;
+  }
+
+  .ffl-series-breadcrumb {
+    color: #9ca3af;
+  }
+
+  .ffl-series-breadcrumb a,
+  .ffl-section-num,
+  a.scriptureLink--external {
+    color: #6ee7b7;
+  }
+
+  a.scriptureLink--external:hover,
+  a.scriptureLink--external:focus-visible {
+    color: #a7f3d0;
+    outline-color: #6ee7b7;
+  }
+
+  .scriptureLink--unavailable,
+  .scriptureLink[data-scripture-offline="false"]:not(a) {
+    color: #cbd5e1;
+  }
+
+  .scriptureLink--unavailable:hover,
+  .scriptureLink--unavailable:focus-visible {
+    color: #f8fafc;
+    outline-color: #cbd5e1;
+  }
+
+  .ffl-section h2,
+  .ffl-point-letter {
+    color: #f9fafb;
+  }
+
+  .ffl-epigraph,
+  .ffl-foreword-poem,
+  .ffl-conclusion {
+    background-color: #182a23;
+    border-left-color: #34d399;
+  }
+
+  .ffl-purpose,
+  .ffl-callout {
+    background-color: #24303a;
+    border-color: #3b4b5c;
+  }
+
+  .ffl-callout--challenge {
+    background-color: #2c281e;
+    border-color: #7c6532;
+  }
+
+  .ffl-footnote {
+    border-top-color: #334155;
+    color: #cbd5e1;
   }
 }

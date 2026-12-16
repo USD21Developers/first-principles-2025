@@ -29,10 +29,10 @@
       /* Independent 18-study sequence; Foreword and Appendices are intentionally excluded. */
       studies: [
         { slug: 'faithful-for-life', title: 'Faithful For Life', implemented: true },
-        { slug: 'the-lord-is-my-shepherd', title: 'The Lord Is My Shepherd', implemented: false },
-        { slug: 'king-of-kings-and-lord-of-lords', title: 'King Of Kings And Lord Of Lords', implemented: false },
-        { slug: 'live-by-the-spirit', title: 'Live By The Spirit', implemented: false },
-        { slug: 'i-love-your-commands', title: 'I Love Your Commands', implemented: false },
+        { slug: 'the-lord-is-my-shepherd', title: 'The Lord Is My Shepherd', implemented: true },
+        { slug: 'king-of-kings-and-lord-of-lords', title: 'King Of Kings And Lord Of Lords', implemented: true },
+        { slug: 'live-by-the-spirit', title: 'Live By The Spirit', implemented: true },
+        { slug: 'i-love-your-commands', title: 'I Love Your Commands', implemented: true },
         { slug: 'pray-continually', title: 'Pray Continually', implemented: false },
         { slug: 'love-in-action', title: 'Love In Action', implemented: false },
         { slug: 'christ-in-you', title: 'Christ In You (Discipling Relationships)', implemented: false },
