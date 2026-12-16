@@ -28,24 +28,24 @@
       homeLabel: 'Faithful For Life Table of Contents',
       /* Independent 18-study sequence; Foreword and Appendices are intentionally excluded. */
       studies: [
-        { slug: 'faithful-for-life', title: 'Faithful For Life' },
-        { slug: 'the-lord-is-my-shepherd', title: 'The Lord Is My Shepherd' },
-        { slug: 'king-of-kings-and-lord-of-lords', title: 'King Of Kings And Lord Of Lords' },
-        { slug: 'live-by-the-spirit', title: 'Live By The Spirit' },
-        { slug: 'i-love-your-commands', title: 'I Love Your Commands' },
-        { slug: 'pray-continually', title: 'Pray Continually' },
-        { slug: 'love-in-action', title: 'Love In Action' },
-        { slug: 'christ-in-you', title: 'Christ In You (Discipling Relationships)' },
-        { slug: 'gods-holy-people', title: 'God\u2019s Holy People' },
-        { slug: 'gods-grace-in-the-life-of-every-christian', title: 'God\u2019s Grace in the Life of Every Christian' },
-        { slug: 'worship-the-king', title: 'Worship The King' },
-        { slug: 'give-yourselves-fully', title: 'Give Yourselves Fully' },
-        { slug: 'shepherding-gods-people', title: 'Shepherding God\u2019s People' },
-        { slug: 'personal-finances-and-godly-responsibility-with-money', title: 'Personal Finances and Godly Responsibility with Money' },
-        { slug: 'two-are-better-than-one', title: 'Two Are Better Than One' },
-        { slug: 'spiritual-parenting', title: 'Spiritual Parenting' },
-        { slug: 'complete-unity', title: 'Complete Unity' },
-        { slug: 'hope-in-the-midst-of-grief', title: 'Hope in the Midst of Grief' },
+        { slug: 'faithful-for-life', title: 'Faithful For Life', implemented: true },
+        { slug: 'the-lord-is-my-shepherd', title: 'The Lord Is My Shepherd', implemented: false },
+        { slug: 'king-of-kings-and-lord-of-lords', title: 'King Of Kings And Lord Of Lords', implemented: false },
+        { slug: 'live-by-the-spirit', title: 'Live By The Spirit', implemented: false },
+        { slug: 'i-love-your-commands', title: 'I Love Your Commands', implemented: false },
+        { slug: 'pray-continually', title: 'Pray Continually', implemented: false },
+        { slug: 'love-in-action', title: 'Love In Action', implemented: false },
+        { slug: 'christ-in-you', title: 'Christ In You (Discipling Relationships)', implemented: false },
+        { slug: 'gods-holy-people', title: 'God\u2019s Holy People', implemented: false },
+        { slug: 'gods-grace-in-the-life-of-every-christian', title: 'God\u2019s Grace in the Life of Every Christian', implemented: false },
+        { slug: 'worship-the-king', title: 'Worship The King', implemented: false },
+        { slug: 'give-yourselves-fully', title: 'Give Yourselves Fully', implemented: false },
+        { slug: 'shepherding-gods-people', title: 'Shepherding God\u2019s People', implemented: false },
+        { slug: 'personal-finances-and-godly-responsibility-with-money', title: 'Personal Finances and Godly Responsibility with Money', implemented: false },
+        { slug: 'two-are-better-than-one', title: 'Two Are Better Than One', implemented: false },
+        { slug: 'spiritual-parenting', title: 'Spiritual Parenting', implemented: false },
+        { slug: 'complete-unity', title: 'Complete Unity', implemented: false },
+        { slug: 'hope-in-the-midst-of-grief', title: 'Hope in the Midst of Grief', implemented: false },
       ],
     },
   };
@@ -64,8 +64,8 @@
   }
   if (idx === -1) return;
 
-  var prev = idx > 0 ? studies[idx - 1] : null;
-  var next = idx < studies.length - 1 ? studies[idx + 1] : null;
+  var prev = (idx > 0 && studies[idx - 1].implemented !== false) ? studies[idx - 1] : null;
+  var next = (idx < studies.length - 1 && studies[idx + 1].implemented !== false) ? studies[idx + 1] : null;
 
   function btnHtml(study, dir) {
     if (!study) return '<div class="study-nav__btn--placeholder"></div>';

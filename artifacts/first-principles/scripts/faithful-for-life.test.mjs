@@ -118,8 +118,9 @@ test("Faithful For Life TOC preserves exact canonical titles, ordering, cover ar
     cursor = pos + label.length;
   }
 
-  // Unimplemented entries must be non-interactive (no <a> pointing inside faithful-for-life/<slug>)
-  for (const s of EXPECTED_FFL_STUDIES) {
+  // Pilot study (Study 1) is enabled; all other 20 entries remain non-interactive
+  assert.match(html, /<a href="\.\/faithful-for-life\/"[^>]*data-ffl-slug="faithful-for-life"/);
+  for (const s of EXPECTED_FFL_STUDIES.slice(1)) {
     assert.doesNotMatch(html, new RegExp(`href="\\.?/?${s.slug}/"`), `Unimplemented study ${s.slug} must not be a link`);
   }
   for (const extra of ["foreword", "appendix-a", "appendix-b"]) {
@@ -236,17 +237,11 @@ test("study-nav.js keeps First Principles unchanged and isolates Faithful For Li
   assert.ok(fpNav.includes('href="../toc/"'));
   assert.ok(fpNav.includes('href="../kingdom/"'));
 
-  // FFL Study 1: no Prev, Home -> ../, Next -> study 2
+  // FFL Study 1 (pilot): no Prev, Home -> ../, and no Next until Study 2 exists
   const fflFirst = runNav("/fp/en/faithful-for-life/faithful-for-life/");
-  assert.ok(fflFirst.includes("study-nav__btn--placeholder"));
+  assert.equal((fflFirst.match(/study-nav__btn--placeholder/g) || []).length, 2);
   assert.ok(fflFirst.includes('href="../"'));
-  assert.ok(fflFirst.includes('href="../the-lord-is-my-shepherd/"'));
-
-  // FFL Study 18: Prev -> study 17, Home -> ../, no Next
-  const fflLast = runNav("/fp/en/faithful-for-life/hope-in-the-midst-of-grief/");
-  assert.ok(fflLast.includes('href="../complete-unity/"'));
-  assert.ok(fflLast.includes('href="../"'));
-  assert.ok(fflLast.includes("study-nav__btn--placeholder"));
+  assert.ok(!fflFirst.includes('href="../the-lord-is-my-shepherd/"'));
 
   // Foreword & Appendices excluded from numbered sequence
   assert.equal(runNav("/fp/en/faithful-for-life/foreword/"), null);
@@ -386,24 +381,82 @@ test("toc-journal.js groups both series on Main TOC and filters to FFL-only on F
   assert.equal(fflToc.allView.children[0].children[0].children[1].textContent, "Live By The Spirit");
 });
 
-test("language.js registers only implemented English FFL route and no non-English placeholders", () => {
+test("language.js registers only implemented English FFL routes and no non-English placeholders", () => {
   const langSrc = read("_assets/js/language.js");
-  assert.equal(langSrc.split('"faithful-for-life"').length - 1, 1, "registered only in AVAILABLE_ROUTES.en");
-  assert.doesNotMatch(langSrc, /"faithful-for-life\//, "no unimplemented nested routes registered yet");
+  assert.equal(langSrc.split('"faithful-for-life"').length - 1, 1, "TOC registered only in AVAILABLE_ROUTES.en");
+  assert.equal(langSrc.split('"faithful-for-life/faithful-for-life"').length - 1, 1, "pilot study registered only in AVAILABLE_ROUTES.en");
+  assert.doesNotMatch(langSrc, /"faithful-for-life\/(?!faithful-for-life")/, "no unimplemented nested routes registered");
   for (const locale of ["es", "fr", "pt", "pt-eu", "zh"]) {
     assert.equal(existsSync(resolve(fpRoot, locale, "faithful-for-life")), false, locale);
   }
 });
 
-test("Generated fp/sw.js precaches Faithful For Life TOC assets and excludes source PDF", () => {
+test("Pilot study preserves verbatim manuscript text, outline, Scripture metadata, and link integrity", () => {
+  const html = read("en/faithful-for-life/faithful-for-life/index.html");
+
+  assert.match(html, /<a class="home_icon" href="\.\.\/"/);
+  assert.match(html, /href="\.\.\/ffl-study\.css"/);
+  assert.match(html, /id="scriptureModal"[^>]*data-bs-keyboard="true"/);
+  assert.doesNotMatch(html, /comments\.js/);
+
+  // Every local href/src resolves on disk
+  for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    const href = match[1];
+    if (/^(https?:|mailto:|javascript:|#)/.test(href)) continue;
+    assert.ok(
+      existsSync(resolve(fpRoot, "en/faithful-for-life/faithful-for-life", href)),
+      `Unresolved local path in pilot study: ${href}`,
+    );
+  }
+
+  // Key verbatim phrases & typography
+  for (const snippet of [
+    "Blessed is the one who perseveres under trial",
+    "To prepare the future disciple to faithfully follow Jesus all the way from the waters of baptism to our home in Heaven.",
+    "<em>hypomon&#275;</em>",
+    "Guilt says, &ldquo;I did bad&rdquo; &ndash; but shame says, &ldquo;I am bad!&rdquo;",
+    'data-scripture="Ephesians,4,3" data-scripture-title="Ephesians 4:3" data-scripture-offline="false"',
+    ">v.3</span>",
+    "<strong>1 John 1</strong>?",
+    "<strong>Reflection:</strong> What are the most powerful things you can do now to build faithfulness that will last a lifetime?",
+    "<strong>Faith Challenge:</strong> Ask several older disciples about what they have done and are now doing to remain faithful to the end.",
+  ]) {
+    assert.ok(html.includes(snippet), `Missing expected verbatim snippet: ${snippet}`);
+  }
+
+  // Exactly 14 supported single-chapter references, all marked offline="false" (no fabricated local JSON)
+  const scriptureSpans = [...html.matchAll(/<span\b[^>]*data-scripture="[^"]+"[^>]*>/g)];
+  assert.equal(scriptureSpans.length, 14);
+  for (const [span] of scriptureSpans) {
+    assert.ok(span.includes('data-scripture-offline="false"'), `Expected offline="false" on ${span}`);
+  }
+
+  // Footer links to both TOCs
+  const footer = html.slice(html.indexOf("<footer"));
+  assert.ok(footer.includes('href="../../toc/"'));
+  assert.ok(footer.includes('href="../"'));
+});
+
+test("Additional Studies en-decorations.json exists and parses as an empty array", () => {
+  const raw = read("en/additional-studies/i18n/en-decorations.json");
+  assert.deepEqual(JSON.parse(raw), []);
+});
+
+test("Generated fp/sw.js precaches Faithful For Life TOC, pilot study, and decorations assets and excludes source PDF", () => {
   const sw = read("sw.js");
   for (const asset of [
+    "en/additional-studies/i18n/en-decorations.json",
     "en/faithful-for-life/index.html",
     "en/faithful-for-life/logic.js",
     "en/faithful-for-life/style.css",
+    "en/faithful-for-life/ffl-study.css",
     "en/faithful-for-life/i18n/en.json",
     "en/faithful-for-life/i18n/en-decorations.json",
     "en/faithful-for-life/img/cover.webp",
+    "en/faithful-for-life/faithful-for-life/index.html",
+    "en/faithful-for-life/faithful-for-life/logic.js",
+    "en/faithful-for-life/faithful-for-life/i18n/en.json",
+    "en/faithful-for-life/faithful-for-life/i18n/en-decorations.json",
   ]) {
     assert.ok(sw.includes(`"url":"${asset}"`), `Missing from precache: ${asset}`);
   }

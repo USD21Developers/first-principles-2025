@@ -26,7 +26,7 @@
 
   var FFL_STUDIES = [
     { slug: 'foreword', name: 'Foreword', color: '#2c5f2d', series: 'faithful-for-life', implemented: false },
-    { slug: 'faithful-for-life', name: 'Faithful For Life', color: '#1f6f50', series: 'faithful-for-life', implemented: false },
+    { slug: 'faithful-for-life', name: 'Faithful For Life', color: '#1f6f50', series: 'faithful-for-life', implemented: true },
     { slug: 'the-lord-is-my-shepherd', name: 'The Lord Is My Shepherd', color: '#2e7d32', series: 'faithful-for-life', implemented: false },
     { slug: 'king-of-kings-and-lord-of-lords', name: 'King Of Kings And Lord Of Lords', color: '#8d6e18', series: 'faithful-for-life', implemented: false },
     { slug: 'live-by-the-spirit', name: 'Live By The Spirit', color: '#1a6fa8', series: 'faithful-for-life', implemented: false },
