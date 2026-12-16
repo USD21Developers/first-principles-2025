@@ -12,6 +12,7 @@
      Where <USFM> is a 3-character Protestant canonical book code
      from USFM_BOOKS, and each <SEG> is one of:
        - Whole chapter:          <C>              (e.g. PSA.23, 1JN.1)
+       - Whole-chapter range:    <C1>-<C2>        (e.g. 1SA.18-20)
        - Single verse:           <C>.<V>          (e.g. JAS.1.12)
        - Contiguous range:       <C>.<V1>-<V2>    (e.g. ACT.2.36-42)
        - Cross-chapter range:    <C1>.<V1>-<C2>.<V2> (e.g. 1JN.1.5-2.2)
@@ -217,6 +218,15 @@
       var ch = Number(whole[1]);
       if (ch < 1) return null;
       return { kind: "whole-chapter", chapter: ch, query: String(ch) };
+    }
+
+    /* Whole-chapter range: <C1>-<C2> */
+    var wholeRange = /^(\d+)-(\d+)$/.exec(trimmed);
+    if (wholeRange) {
+      var sc = Number(wholeRange[1]);
+      var ec = Number(wholeRange[2]);
+      if (sc < 1 || ec <= sc) return null;
+      return { kind: "whole-chapter-range", startChapter: sc, endChapter: ec, query: sc + "-" + ec };
     }
 
     /* Cross-chapter range: <C1>.<V1>-<C2>.<V2> */

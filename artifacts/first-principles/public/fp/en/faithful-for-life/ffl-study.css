@@ -27,9 +27,12 @@ body {
 
 header.ffl-study-header {
   aspect-ratio: unset;
-  min-height: 150px;
-  max-height: 240px;
-  height: 18vh;
+  min-height: 160px;
+  max-height: none;
+  height: auto;
+  padding-top: 3.1rem;
+  display: flex;
+  align-items: flex-end;
   background: linear-gradient(135deg, #1a472a 0%, #0d2818 65%, #091018 100%);
   overflow: hidden;
   width: 100%;
@@ -41,11 +44,8 @@ header.ffl-study-header div.col-12 h1 {
   font-size: clamp(1.3rem, 3.2vw, 1.95rem);
   font-weight: 700;
   margin: 0;
-  padding: 1rem 1.5rem;
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  padding: 0.75rem 0.75rem 1rem;
+  position: relative;
   text-shadow: 0 1px 8px rgba(0, 0, 0, .95), 0 2px 16px rgba(0, 0, 0, .80);
 }
 
@@ -124,6 +124,12 @@ header.ffl-study-header div.col-12 h1 {
   color: #1a5f4a;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
+}
+
+.ffl-section-scripture {
+  margin: -0.35rem 0 0.65rem 1.45rem;
+  font-weight: 700;
+  font-size: 0.96rem;
 }
 
 .ffl-points {
@@ -329,7 +335,7 @@ a.scriptureLink--external:focus-visible {
 
 @media (min-width: 992px) {
   header.ffl-study-header {
-    height: 22vh;
+    min-height: 22vh;
   }
 }
 
