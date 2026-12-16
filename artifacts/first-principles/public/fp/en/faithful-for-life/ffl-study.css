@@ -294,6 +294,7 @@ header.ffl-study-header div.col-12 h1 {
 
 /* Appendix A semantic budget table (horizontally scrollable on narrow viewports) */
 .ffl-table-wrap {
+  position: relative;
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;

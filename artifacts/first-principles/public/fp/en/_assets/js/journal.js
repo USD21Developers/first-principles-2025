@@ -390,7 +390,11 @@
   }
 
   /* ── Open / close drawer ──────────────────────────────────── */
+  var lastTriggerEl = null;
+  var focusTimer = null;
+
   function openJournal(key) {
+    lastTriggerEl = document.activeElement;
     activeKey = key;
     isOpen    = true;
     drawer.classList.add('open');
@@ -407,12 +411,17 @@
 
   function closeJournal() {
     isOpen = false;
+    if (focusTimer) { clearTimeout(focusTimer); focusTimer = null; }
     resetDeleteBtn();
     flushPendingSave();
     drawer.classList.remove('open');
     document.getElementById('journal-backdrop').classList.remove('visible');
     refreshInlineBanner();
     refreshTabBadges();
+    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function' && lastTriggerEl.isConnected) {
+      lastTriggerEl.focus();
+    }
+    lastTriggerEl = null;
   }
 
   function flushPendingSave() {
@@ -516,7 +525,11 @@
     var helper = document.getElementById('journal-helper');
     if (helper) helper.style.display = textarea.value.trim() ? 'none' : '';
 
-    setTimeout(function () { textarea.focus(); }, 300);
+    if (focusTimer) clearTimeout(focusTimer);
+    focusTimer = setTimeout(function () {
+      focusTimer = null;
+      if (isOpen && textarea) textarea.focus();
+    }, 300);
   }
 
   /* ── Save ─────────────────────────────────────────────────── */

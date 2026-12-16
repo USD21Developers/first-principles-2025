@@ -25,6 +25,7 @@ const failedLocalScriptureSlugs = new Set();
 
 function showScriptureMessageModal(titleText, messageHtmlOrText, isHtml = false) {
   const scriptureModal = document.querySelector("#scriptureModal");
+  const triggerEl = document.activeElement;
   const title = scriptureModal?.querySelector(".modal-title");
   const body = scriptureModal?.querySelector(".modal-body");
   if (title) title.textContent = titleText || "Scripture reference";
@@ -33,7 +34,22 @@ function showScriptureMessageModal(titleText, messageHtmlOrText, isHtml = false)
     else body.textContent = messageHtmlOrText;
   }
   if (scriptureModal && window.bootstrap) {
-    new bootstrap.Modal(scriptureModal).show();
+    if (triggerEl && typeof triggerEl.focus === "function") {
+      scriptureModal.addEventListener(
+        "hidden.bs.modal",
+        () => {
+          setTimeout(() => {
+            if (triggerEl.isConnected) triggerEl.focus();
+          }, 0);
+        },
+        { once: true },
+      );
+    }
+    const modalInstance =
+      typeof bootstrap.Modal.getOrCreateInstance === "function"
+        ? bootstrap.Modal.getOrCreateInstance(scriptureModal)
+        : new bootstrap.Modal(scriptureModal);
+    modalInstance.show();
   }
 }
 

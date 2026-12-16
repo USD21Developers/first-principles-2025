@@ -1045,3 +1045,29 @@ test("Phase 3B centralized adaptive theme (Option D): tokens, WCAG contrast, cro
     assert.ok(ratio(T["--fp-focus"], T["--fp-bg-surface"]) >= 3.0, `${name} focus ring >= 3:1`);
   }
 });
+
+test("Phase 3C focus restoration for Scripture message modals and Study Journal drawer", () => {
+  const globalJs = read("en/_assets/js/global.js");
+  assert.ok(
+    globalJs.includes("const triggerEl = document.activeElement;") &&
+      globalJs.includes("hidden.bs.modal") &&
+      globalJs.includes("triggerEl.focus()") &&
+      globalJs.includes("bootstrap.Modal.getOrCreateInstance(scriptureModal)"),
+    "showScriptureMessageModal captures trigger element and restores focus on hidden.bs.modal",
+  );
+
+  const journalJs = read("en/_assets/js/journal.js");
+  assert.ok(
+    journalJs.includes("lastTriggerEl = document.activeElement;") &&
+      journalJs.includes("lastTriggerEl.focus()") &&
+      journalJs.includes("if (focusTimer) { clearTimeout(focusTimer); focusTimer = null; }"),
+    "Study Journal drawer captures launcher element, cancels pending focus timer, and restores focus on close",
+  );
+
+  const fflCss = read("en/faithful-for-life/ffl-study.css");
+  const wrapBlock = fflCss.match(/\.ffl-table-wrap\s*\{([\s\S]*?)\}/);
+  assert.ok(
+    wrapBlock && /position:\s*relative;/.test(wrapBlock[1]),
+    "Appendix A .ffl-table-wrap establishes a positioning context so .visually-hidden table headers do not expand document scrollWidth",
+  );
+});
