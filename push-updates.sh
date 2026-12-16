@@ -44,4 +44,4 @@ fi
 echo ""
 echo "Done. GitHub Actions runs in ~1 minute:"
 echo "  GitHub Pages → https://usd21developers.github.io/first-principles-2025/fp/"
-echo "  dist branch  → git pull on your server to pick up the changes"
+echo "  dist branch  → bash deploy.sh on your server to pick up the changes"

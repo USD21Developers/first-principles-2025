@@ -11,7 +11,7 @@ echo "==> Fetching dist branch..."
 git fetch origin dist
 
 echo "==> Updating fp/, index.html, and the legacy root worker from dist..."
-git checkout origin/dist -- fp/ index.html sw.js
+git checkout --no-overlay origin/dist -- fp/ index.html sw.js
 
 echo ""
 echo "Done. Site is up to date."
